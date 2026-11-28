@@ -11,7 +11,7 @@ from .graph import Graph
 from .index import Index
 from .store import Store
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 STATES = ("verified", "failed", "inconclusive", "skipped", "unsupported", "requires_approval")
 SEV = {"critical": 4, "high": 3, "medium": 2, "low": 1, "info": 0}
 MODES = {
