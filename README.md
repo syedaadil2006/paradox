@@ -1,5 +1,7 @@
 # PARADOX
 
+[![tests](https://github.com/syedaadil2006/paradox/actions/workflows/tests.yml/badge.svg)](https://github.com/syedaadil2006/paradox/actions/workflows/tests.yml)
+
 **Predictive Architecture, Reliability, Adaptation, Dependency and Operational eXploration**
 *Test the future before you build it.*
 
