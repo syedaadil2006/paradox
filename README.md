@@ -138,8 +138,8 @@ flowchart LR
   C --> D[Incremental index<br/>+ cache lookup]
   D --> E[Local analysis<br/>AST · graph · rules]
   E --> F{needs execution?}
-  F -- yes, with --execute --> G[Disposable copy<br/>or Docker sandbox]
-  F -- no --> H
+  F -->|"yes (with --execute)"| G[Disposable copy<br/>or Docker sandbox]
+  F -->|no| H
   G --> H[Evidence: verified / inferred]
   H --> I[Budgeted compact report]
   I --> J[Agent reasons only on<br/>unresolved questions]
