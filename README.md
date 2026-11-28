@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/syedaadil2006/paradox/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/syedaadil2006/paradox/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="https://github.com/syedaadil2006/paradox/releases/latest"><img alt="latest release" src="https://img.shields.io/github/v/release/syedaadil2006/paradox?include_prereleases"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/syedaadil2006/paradox"></a>
   <a href="https://github.com/syedaadil2006/paradox/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/syedaadil2006/paradox?style=flat"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-22D3EE">
