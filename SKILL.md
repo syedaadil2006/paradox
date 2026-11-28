@@ -4,7 +4,7 @@ description: Local-first software future-testing. Use to find fake/stub code, se
 ---
 # PARADOX
 
-Run `paradox ask "<request>"` to pick capabilities, then `paradox <capability> --project <path>` (add `--json` for structure). List: `paradox --help`. Read `references/capabilities.md` only for the capability you are using.
+Command: `python <this skill folder>/scripts/paradox.py` (Python 3.11+, no install), written `paradox` below. Run `paradox ask "<request>"` to pick capabilities, then `paradox <capability> --project <path>` (add `--json` for structure). List: `paradox --help`. Read `references/capabilities.md` only for the capability you are using.
 
 Rules:
 - Prefer PARADOX output over reading files. Need code? `paradox context <symbol>` returns just that range.

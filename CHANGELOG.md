@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Installable from GitHub into Claude Code, Codex, Cursor and `~/.agents/skills`; skill runs from its folder with no pip install (`scripts/paradox.py`).
 - `--docker [IMAGE]`: run `--execute` workloads in a locked-down container (no network, no capabilities, read-only root, limits), with a preflight that fails loudly.
 
 ## 0.1.0 — 2026-11-28

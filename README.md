@@ -13,17 +13,37 @@ PARADOX is a local-first engine plus a small agent skill (`SKILL.md`, about 330 
 
 > Status: **0.1.0 alpha / proof of concept.** It works and is tested, but it is not production-hardened. Read "Limitations" below.
 
-## Install
+## Install as a skill (Claude Code, Codex, Cursor and other Agent Skills agents)
+
+PARADOX follows the open [Agent Skills](https://agentskills.io) format: a folder with a `SKILL.md`. The skill runs from its own folder with only Python 3.11+, so there's no `pip install` and nothing to configure.
+
+**Option A: installer (recommended).** It copies only the skill files and installs for Claude Code and Codex by default. Cursor also reads both of those folders.
 
 ```powershell
-.\installers\install.ps1          # Windows: pip --user -e . + copy skill to ~/.claude/skills/paradox
+git clone https://github.com/syedaadil2006/paradox; cd paradox; .\installers\install.ps1
 ```
 ```sh
-sh installers/install.sh          # Linux/macOS
+git clone https://github.com/syedaadil2006/paradox && cd paradox && sh installers/install.sh
 ```
-Or run it in place: `pip install -e .`, or `python -m paradox ...` from the repo root.
 
-**Agent integrations.** Claude Code loads skills from `~/.claude/skills/<name>/SKILL.md`, which is what the installer does by default. Other agents that support the Agent Skills format (for example Codex or Cursor) take the same folder: pass their skills directory as the installer argument, after checking that platform's current docs. Only the standalone CLI and the Claude Code layout were exercised here; the other platforms are **untested**.
+To choose agents, use `-Agents claude,codex,cursor,agents` on Windows, or `sh installers/install.sh claude cursor` on Linux/macOS. To uninstall, use `-Uninstall` or `UNINSTALL=1`. The installer only ever replaces an earlier PARADOX install, never an unrelated folder.
+
+**Option B: clone straight into a skills folder.** The repository is itself a valid skill folder, and `git pull` updates it:
+
+```sh
+git clone https://github.com/syedaadil2006/paradox ~/.claude/skills/paradox
+```
+
+| Agent | User-level skills folder | Project-level |
+|---|---|---|
+| Claude Code | `~/.claude/skills/paradox` | `.claude/skills/paradox` |
+| OpenAI Codex | `~/.codex/skills/paradox` | `.codex/skills/paradox` |
+| Cursor | `~/.cursor/skills/paradox` (also reads the Claude and Codex folders) | `.cursor/skills/paradox` |
+| Others (`~/.agents/skills`) | `~/.agents/skills/paradox` | `.agents/skills/paradox` |
+
+Folder locations were taken from the Cursor docs (cursor.com/docs/skills) and current community guides in November 2026. The Claude Code install was exercised; Codex and Cursor loading was **not** tested here.
+
+**CLI only (no agent):** `pip install git+https://github.com/syedaadil2006/paradox` gives you a `paradox` command. You can also run `python scripts/paradox.py ...` from the folder.
 
 ## Quick start
 

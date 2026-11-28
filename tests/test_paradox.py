@@ -317,3 +317,17 @@ def test_docker_fuzz_reproduces_and_blocks_network(shop):
     assert "average() raises ZeroDivisionError" in titles(r)
     net = ctx.run([sys.executable, "-c", "import socket; socket.create_connection(('1.1.1.1', 53), 3)"], shop, timeout=60)
     assert not net["ok"] and "Traceback" in net["tail"]
+
+
+def test_skill_folder_runs_without_install(tmp_path):
+    # The skill must work from a plain copy of the folder (no pip), as agents load it.
+    root = Path(__file__).resolve().parents[1]
+    skill = tmp_path / "skills" / "paradox"
+    for item in ("SKILL.md", "LICENSE", "references", "scripts", "paradox"):
+        src = root / item
+        (shutil.copytree(src, skill / item, ignore=shutil.ignore_patterns("__pycache__")) if src.is_dir()
+         else (skill.mkdir(parents=True, exist_ok=True), shutil.copy(src, skill / item)))
+    assert (skill / "SKILL.md").read_text(encoding="utf-8").startswith("---\nname: paradox\n")
+    r = subprocess.run([sys.executable, "-I", str(skill / "scripts" / "paradox.py"), "ask", "sql injection"],
+                       cwd=tmp_path, capture_output=True, text=True)
+    assert r.returncode == 0 and "security" in r.stdout
