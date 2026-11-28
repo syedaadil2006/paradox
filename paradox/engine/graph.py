@@ -44,7 +44,7 @@ class Graph:
                 # project root, the importing file's top dir (src layouts), and its own dir
                 parts = path.split("/")
                 own = next((r for r in self.roots if r and path.startswith(r + "/")), "")
-                bases = [own, "", parts[0] if len(parts) > 1 else "", posixpath.dirname(path)]
+                bases = [own, posixpath.join(own, "src").lstrip("/"), "", "src", parts[0] if len(parts) > 1 else "", posixpath.dirname(path)]
             mods = [mod] if mod else []
             mods += [f"{mod}.{n}" if mod else n for n in imp["names"]]  # `from pkg import submodule`
             for b in dict.fromkeys(bases):

@@ -1,0 +1,208 @@
+{
+  "date": "2026-11-28",
+  "before_paradox": "0.2.0 (7a41dc7)",
+  "after_paradox": "0.2.0 + FP fixes",
+  "before": {
+    "label": "before",
+    "repos": {
+      "cli": {
+        "commit": "5b604c3",
+        "by_severity": {
+          "high": 23,
+          "medium": 137,
+          "low": 21
+        },
+        "medium_plus": 160,
+        "stderr_bytes": 580,
+        "medium_plus_titles": {
+          "reality: Test validates nothing (no assertion)": 45,
+          "future: Unbounded recursion": 33,
+          "future: Nested loops": 17,
+          "reality: Exception silently swallowed": 12,
+          "reality: Stub function does nothing (not-implemented)": 10,
+          "recover: Import 'rich' cannot be resolved (undeclared)": 6,
+          "recover: Import 'responses' cannot be resolved (undeclared)": 5,
+          "assumptions: Assumes": 5,
+          "reality: Stub function does nothing (pass)": 4,
+          "recover: Import 'jinja2' cannot be resolved (undeclared)": 2,
+          "recover: Import 'pytest_httpbin' cannot be resolved (undeclared)": 2,
+          "security: TLS verification disabled": 2,
+          "recover: Import 'pyperf' cannot be resolved (undeclared)": 1,
+          "recover: Import 'importlib_metadata' cannot be resolved (undeclared)": 1,
+          "recover: Import 'defusedxml' cannot be resolved (undeclared)": 1,
+          "recover: Import 'requests_toolbelt' cannot be resolved (undeclared)": 1,
+          "recover: Import 'OpenSSL' cannot be resolved (undeclared)": 1,
+          "recover: Env var DEBUG used but not documented": 1,
+          "recover: Env var GITHUB_TOKEN used but not documented": 1,
+          "recover: Env var HTTPIE_COMMAND used but not documented": 1,
+          "recover: Env var HTTPIE_BUILDING_MAN_PAGES used but not documented": 1,
+          "recover: Env var HTTPIE_NO_MAN_PAGES used but not documented": 1,
+          "recover: Env var HTTPIE_STDIN_READ_WARN_THRESHOLD used but not docume": 1,
+          "recover: Env var HTTPIE_TEST_WITH_PYOPENSSL used but not documented": 1,
+          "future: Unbounded SELECT (no WHERE/LIMIT)": 1,
+          "collision: Shared mutable global 'PRETTY_MAP' mutated by 2 other module": 1,
+          "collision: Shared mutable global 'OPERATORS' mutated by 1 other module(": 1,
+          "collision: Table 'the' written by 2 features (client, sessions)": 1,
+          "collision: Shared mutable global 'CLI_TASKS' mutated by 1 other module(": 1
+        }
+      },
+      "flask": {
+        "commit": "49943b5",
+        "by_severity": {
+          "high": 116,
+          "medium": 89,
+          "critical": 1,
+          "low": 21
+        },
+        "medium_plus": 206,
+        "stderr_bytes": 0,
+        "medium_plus_titles": {
+          "recover: Import 'flask' cannot be resolved (declared, not installed)": 46,
+          "future: Unbounded recursion": 28,
+          "recover: Import 'werkzeug' cannot be resolved (declared, not installe": 26,
+          "reality: Test validates nothing (no assertion)": 19,
+          "reality: Stub function does nothing (not-implemented)": 11,
+          "future: Nested loops": 10,
+          "recover: Import '_typeshed' cannot be resolved (undeclared)": 5,
+          "recover: Import 'jinja2' cannot be resolved (declared, not installed)": 5,
+          "recover: Import 'markupsafe' cannot be resolved (declared, not instal": 4,
+          "reality: Exception silently swallowed": 4,
+          "recover: Import 'celery' cannot be resolved (declared, not installed)": 3,
+          "recover: Import 'blueprintapp' cannot be resolved (undeclared)": 3,
+          "recover: Import 'dotenv' cannot be resolved (undeclared)": 2,
+          "security: Dynamic code execution (eval/exec)": 2,
+          "recover: Import 'docutils' cannot be resolved (undeclared)": 1,
+          "recover: Import 'pallets_sphinx_themes' cannot be resolved (undeclare": 1,
+          "recover: Import 'task_app' cannot be resolved (undeclared)": 1,
+          "recover: Import 'asgiref' cannot be resolved (undeclared)": 1,
+          "recover: Import 'itsdangerous' cannot be resolved (declared, not inst": 1,
+          "recover: Import 'blinker' cannot be resolved (declared, not installed": 1,
+          "recover: Import 'cliapp' cannot be resolved (undeclared)": 1,
+          "recover: Import 'config_module_app' cannot be resolved (undeclared)": 1,
+          "recover: Import 'config_package_app' cannot be resolved (undeclared)": 1,
+          "recover: Import 'installed_package' cannot be resolved (undeclared)": 1,
+          "recover: Import 'namespace' cannot be resolved (undeclared)": 1,
+          "recover: Import 'site_app' cannot be resolved (undeclared)": 1,
+          "recover: Import 'site_package' cannot be resolved (undeclared)": 1,
+          "recover: Env var FLASK_RUN_FROM_CLI used but not documented": 1,
+          "recover: Env var FLASK_DEBUG used but not documented": 1,
+          "recover: Env var PYTHONSTARTUP used but not documented": 1,
+          "recover: Env var YOURAPPLICATION_SETTINGS used but not documented": 1,
+          "recover: Env var FLASK_SKIP_DOTENV used but not documented": 1,
+          "recover: Env var BAR used but not documented": 1,
+          "recover: Env var EGGS used but not documented": 1,
+          "recover: Env var FOO used but not documented": 1,
+          "recover: Env var HAM used but not documented": 1,
+          "recover: Env var SPAM used but not documented": 1,
+          "reality: Returns a hardcoded value from route /hello": 1,
+          "reality: Stub function does nothing (pass)": 1,
+          "security: Hardcoded credential": 1,
+          "security: Debug mode enabled": 1,
+          "security: Weak hash (md5/sha1)": 1,
+          "future: Unbounded SELECT (no WHERE/LIMIT)": 1,
+          "collision: Route GET / registered 3 times": 1,
+          "collision: Route POST /add registered 2 times": 1,
+          "collision: Route GET /stream registered 2 times": 1,
+          "extinction: No fallback if 'celery' disappears (3 files)": 1,
+          "extinction: No fallback if 'flask' disappears (8 files)": 1,
+          "extinction: No fallback if 'jinja2' disappears (3 files)": 1,
+          "extinction: No fallback if 'markupsafe' disappears (1 files)": 1,
+          "extinction: No fallback if 'itsdangerous' disappears (1 files)": 1,
+          "extinction: No fallback if 'blinker' disappears (1 files)": 1
+        }
+      },
+      "requests": {
+        "commit": "3c7baaa",
+        "by_severity": {
+          "high": 13,
+          "medium": 44,
+          "low": 15
+        },
+        "medium_plus": 57,
+        "stderr_bytes": 0,
+        "medium_plus_titles": {
+          "reality: Test validates nothing (no assertion)": 10,
+          "future: Unbounded recursion": 8,
+          "reality: Exception silently swallowed": 5,
+          "future: Nested loops": 5,
+          "reality: Stub function does nothing (pass)": 4,
+          "recover: Import 'chardet' cannot be resolved (undeclared)": 3,
+          "reality: Stub function does nothing (not-implemented)": 3,
+          "security: Weak hash (md5/sha1)": 3,
+          "assumptions: Assumes": 3,
+          "recover: Import 'simplejson' cannot be resolved (undeclared)": 1,
+          "recover: Import '_typeshed' cannot be resolved (undeclared)": 1,
+          "recover: Import 'OpenSSL' cannot be resolved (undeclared)": 1,
+          "recover: Import 'StringIO' cannot be resolved (undeclared)": 1,
+          "recover: Import 'cStringIO' cannot be resolved (undeclared)": 1,
+          "recover: Import 'BaseHTTPServer' cannot be resolved (undeclared)": 1,
+          "recover: Import 'SimpleHTTPServer' cannot be resolved (undeclared)": 1,
+          "recover: Import 'trustme' cannot be resolved (declared, not installed": 1,
+          "recover: Env var CURL_CA_BUNDLE used but not documented": 1,
+          "recover: Env var REQUESTS_CA_BUNDLE used but not documented": 1,
+          "recover: Env var NETRC used but not documented": 1,
+          "future: Unbounded SELECT (no WHERE/LIMIT)": 1,
+          "extinction: No fallback if 'certifi' disappears (1 files)": 1
+        }
+      }
+    }
+  },
+  "after": {
+    "label": "after",
+    "repos": {
+      "cli": {
+        "commit": "5b604c3",
+        "by_severity": {
+          "high": 3,
+          "low": 109,
+          "medium": 20
+        },
+        "medium_plus": 23,
+        "stderr_bytes": 0,
+        "medium_plus_titles": {
+          "reality: Exception silently swallowed": 12,
+          "assumptions: Assumes": 5,
+          "security: TLS verification disabled": 2,
+          "recover: Import 'pyperf' cannot be resolved (undeclared)": 1,
+          "collision: Shared mutable global 'PRETTY_MAP' mutated by 2 other module": 1,
+          "collision: Shared mutable global 'OPERATORS' mutated by 1 other module(": 1,
+          "collision: Shared mutable global 'CLI_TASKS' mutated by 1 other module(": 1
+        }
+      },
+      "flask": {
+        "commit": "49943b5",
+        "by_severity": {
+          "low": 114,
+          "medium": 6,
+          "high": 3
+        },
+        "medium_plus": 9,
+        "stderr_bytes": 0,
+        "medium_plus_titles": {
+          "reality: Exception silently swallowed": 3,
+          "security: Dynamic code execution (eval/exec)": 2,
+          "reality: Returns a hardcoded value from route /hello": 1,
+          "security: Weak hash (md5/sha1)": 1,
+          "future: Unbounded SELECT (no WHERE/LIMIT)": 1,
+          "collision: Route GET /stream registered 2 times": 1
+        }
+      },
+      "requests": {
+        "commit": "3c7baaa",
+        "by_severity": {
+          "high": 1,
+          "low": 53,
+          "medium": 9
+        },
+        "medium_plus": 10,
+        "stderr_bytes": 0,
+        "medium_plus_titles": {
+          "reality: Exception silently swallowed": 3,
+          "security: Weak hash (md5/sha1)": 3,
+          "assumptions: Assumes": 3,
+          "recover: Import 'OpenSSL' cannot be resolved (undeclared)": 1
+        }
+      }
+    }
+  }
+}

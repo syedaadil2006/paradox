@@ -2,10 +2,12 @@
 import ast
 import re
 
-from ..engine.core import body_without_doc, finding, is_test, result, route_of, suppressed
+from ..engine.core import body_without_doc, call_name, finding, is_test, result, route_of, suppressed
 
 CAP = "reality"
 CRITICAL_NAMES = re.compile(r"pay|charge|refund|auth|login|verify|validate|permission|send|save|delete|upload|transfer", re.I)
+CHECK_CALL = re.compile(r"assert|raises|warns|fail|check|expect|verify|validate", re.I)
+IDIOMATIC_EXC = {"ImportError", "ModuleNotFoundError", "StopIteration", "StopAsyncIteration", "KeyboardInterrupt", "GeneratorExit"}
 TODO = re.compile(r"(#|//|/\*)\s*(TODO|FIXME|XXX|HACK)\b[:\s]*(.*)")
 JS_RULES = [
     (re.compile(r"on[A-Z]\w*=\{\s*\(\s*\)\s*=>\s*\{\s*\}\s*\}"), "high", "Empty UI event handler", "non-functional"),
@@ -35,19 +37,27 @@ def run(ctx, url=None, **_):
     out, cls = [], {}
     for rel, tree, src in ctx.py():
         test = is_test(rel)
+        methods = {id(m) for c in ast.walk(tree) if isinstance(c, ast.ClassDef) for m in c.body}
         for fn in [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]:
             key = f"{rel}::{fn.name}"
             if test:
                 if fn.name.startswith("test") and not any(
-                        isinstance(n, ast.Assert) or (isinstance(n, ast.Attribute) and n.attr.startswith(("assert", "raises", "fail")))
-                        or (isinstance(n, ast.Name) and n.id in ("raises",)) for n in ast.walk(fn)):
-                    out.append(finding(CAP, "medium", "Test validates nothing (no assertion)", rel, fn.lineno,
-                                       f"def {fn.name}(...) has no assert", "verified", "Add assertions on observable behaviour"))
+                        isinstance(n, ast.Assert) or (isinstance(n, ast.Call) and CHECK_CALL.search(call_name(n)))
+                        for n in ast.walk(fn)):
+                    out.append(finding(CAP, "low", "Test validates nothing (no assertion)", rel, fn.lineno,
+                                       f"def {fn.name}(...) has no assert or assert-like helper call", "inferred",
+                                       "Add assertions, unless it is an intentional smoke test"))
                 continue  # mocks/stubs inside tests are intentional
             if fn.name.startswith("__") or any("abstract" in ast.dump(d) or "overload" in ast.dump(d) for d in fn.decorator_list):
                 continue
             kind, route = _stub_kind(fn), route_of(fn)
-            if kind in ("empty", "pass", "not-implemented"):
+            if kind == "not-implemented" and id(fn) in methods:
+                cls[key] = "abstract method (intentional)"  # base-class contract, not a fake feature
+            elif kind in ("empty", "pass") and id(fn) in methods and not route:
+                cls[key] = "empty method (may be an intentional hook)"
+                out.append(finding(CAP, "low", "Empty method (may be an intentional hook)", rel, fn.lineno,
+                                   f"def {fn.name}: body is {kind}", "inferred", "Confirm it is meant to do nothing"))
+            elif kind in ("empty", "pass", "not-implemented"):
                 sev = "high" if route or CRITICAL_NAMES.search(fn.name) else "medium"
                 cls[key] = "non-functional"
                 out.append(finding(CAP, sev, f"Stub function does nothing ({kind})", rel, fn.lineno,
@@ -59,7 +69,8 @@ def run(ctx, url=None, **_):
                                    "Returns a hardcoded value" + (f" from route {route[0]}" if route else ""), rel, fn.lineno,
                                    line[:200], "verified", "Compute from real data/services; add a test proving it changes with input"))
             lines = src.splitlines()
-            for h in [n for n in ast.walk(fn) if isinstance(n, ast.ExceptHandler) and not suppressed(lines[n.lineno - 1])]:
+            for h in [n for n in ast.walk(fn) if isinstance(n, ast.ExceptHandler) and not suppressed(lines[n.lineno - 1])
+                      and not (n.type is not None and {call_name(e) for e in (n.type.elts if isinstance(n.type, ast.Tuple) else [n.type])} <= IDIOMATIC_EXC)]:
                 if all(isinstance(s, (ast.Pass, ast.Continue)) or (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant)) for s in h.body):
                     cls.setdefault(key, "partially functional")
                     out.append(finding(CAP, "medium", "Exception silently swallowed", rel, h.lineno,

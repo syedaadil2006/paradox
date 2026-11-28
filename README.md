@@ -79,9 +79,11 @@ Deterministic code does the work. The model only gets questions code can't settl
 
 | Project | Raw source | PARADOX output | Context change | Cold / warm run | Detection |
 |---|---:|---:|---:|---:|---|
-| PARADOX repo (43 files) | ~41,170 tok | ~2,352 tok | **−94.3%** | 3.49 s / 1.60 s | n/a |
-| Demo `buggy_shop` (14 files) | ~987 tok | ~2,342 tok | **+137%** (bigger) | 0.12 s / 0.08 s | **25/25** planted defects (static), **4/4** (with `--execute`) |
-| Clean library (FP check) | ~221 tok | ~252 tok | +14% | 0.43 s / 0.38 s | **0** medium-or-higher findings |
+| PARADOX repo (69 files) | ~57,301 tok | ~2,804 tok | **−95.1%** | 4.643 s / 2.246 s | n/a |
+| Demo `buggy_shop` (14 files) | ~987 tok | ~2,348 tok | **+138%** (bigger) | 0.117 s / 0.078 s | **25/25** planted defects (static), **4/4** (with `--execute`) |
+| Clean library (FP check) | ~221 tok | ~249 tok | +13% | 0.503 s / 0.403 s | **0** medium-or-higher findings |
+
+**Real repos:** on requests, Flask and httpie, medium-or-higher findings went from 423 to 42 after a false-positive review ([details](BENCHMARKS.md#false-positives-on-popular-real-repos)).
 
 Token figures are **estimates** (chars ÷ 4) of what a model would see. Host-model token usage has **not** been measured yet; that needs an agent harness and is on the roadmap. For tiny projects PARADOX's report is larger than the source, so the savings only show up on real-sized codebases. Method, raw JSON and limitations: **[BENCHMARKS.md](BENCHMARKS.md)**.
 

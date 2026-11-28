@@ -1,5 +1,6 @@
 """Code Resurrection: health of an abandoned project and a prioritized recovery roadmap.
 Env var *names* only are reported; .env files are never read."""
+import ast
 import importlib.util
 import json
 import re
@@ -12,6 +13,26 @@ CAP = "recover"
 FRAMEWORKS = {"flask": "Flask", "django": "Django", "fastapi": "FastAPI", "express": "Express", "react": "React",
               "next": "Next.js", "vue": "Vue", "pytest": "pytest", "sqlalchemy": "SQLAlchemy"}
 ENV_RE = re.compile(r"""os\.environ\[\s*['"](\w+)|os\.(?:environ\.get|getenv)\(\s*['"](\w+)|process\.env\.(\w+)""")
+
+
+def optional_imports(ctx):
+    """Imports inside try/except ImportError or `if TYPE_CHECKING:` are optional by design."""
+    out = {}
+    for rel, tree, _ in ctx.py():
+        for n in ast.walk(tree):
+            body = []
+            if isinstance(n, ast.Try) and any("ImportError" in ast.dump(h.type or ast.Name("BaseException")) or "ModuleNotFoundError" in ast.dump(h.type or ast.Name("x"))
+                                              for h in n.handlers):
+                body = n.body
+            elif isinstance(n, ast.If) and "TYPE_CHECKING" in ast.dump(n.test):
+                body = n.body
+            for s in body:
+                for i in ast.walk(s):
+                    if isinstance(i, ast.Import):
+                        out.setdefault(rel, set()).update(a.name.split(".")[0] for a in i.names)
+                    elif isinstance(i, ast.ImportFrom) and i.module and not i.level:
+                        out.setdefault(rel, set()).add(i.module.split(".")[0])
+    return out
 
 
 def run(ctx, **_):
@@ -30,29 +51,38 @@ def run(ctx, **_):
             out.append(finding(CAP, "critical", "Source file does not parse", r["path"], None, r["error"], "verified", "Fix syntax first", priority=1))
     stdlib = set(sys.stdlib_module_names)
     declared = {DIST2MOD.get(d, d.replace("-", "_")).lower() for d in deps}
-    for f, mods in sorted(g.external.items()):  # 2. missing python deps
+    guarded = optional_imports(ctx)
+    missing = {}
+    for f, mods in sorted(g.external.items()):  # 2. missing python deps (one finding per package)
         if not f.endswith(".py"):
             continue
-        for m in sorted(mods):
+        for m in sorted(mods - guarded.get(f, set())):
             if m in stdlib or m == "__future__" or importlib.util.find_spec(m) is not None:
                 continue
-            local = any(p.startswith(m + "/") or p == m + ".py" for p in g.files)
-            if local:
-                continue
-            dec = m.lower() in declared
-            out.append(finding(CAP, "high", f"Import '{m}' cannot be resolved" + (" (declared, not installed)" if dec else " (undeclared)"), f, None,
-                               f"import {m}", "verified", "Install it in a virtualenv" if dec else "Add to the manifest or remove the import",
-                               priority=2))
+            if any(p.startswith(m + "/") or p == m + ".py" or f"/{m}/__init__.py" in "/" + p for p in g.files):
+                continue  # the project's own package (src/ or nested layouts)
+            missing.setdefault(m, []).append(f)
+    for m, files in sorted(missing.items()):
+        dec = m.lower() in declared
+        test_only = all(is_test(f) or f.startswith(("docs/", "doc/", "examples/")) for f in files)
+        out.append(finding(CAP, "low" if dec or test_only else "high", f"Import '{m}' cannot be resolved" + (" (declared, not installed)" if dec else " (undeclared)"),
+                           files[0], None, f"imported in {len(files)} file(s): {', '.join(files[:4])}", "verified",
+                           "Install the declared dependencies (e.g. in a virtualenv)" if dec else "Add to the manifest or remove the import",
+                           priority=2))
     used_env = {}
     for f, s in ctx.text_files():
         for m in ENV_RE.finditer(s):
             used_env.setdefault(next(x for x in m.groups() if x), f)
     example = next((r["path"] for r in rows if r["path"].rsplit("/", 1)[-1] in (".env.example", ".env.sample", "env.example")), None)
     documented = set(re.findall(r"^\s*([A-Z_][A-Z0-9_]*)\s*=", ctx.read(example), re.M)) if example else set()
-    for k, f in sorted(used_env.items()):  # 3. undocumented configuration
-        if k not in documented:
-            out.append(finding(CAP, "medium", f"Env var {k} used but not documented", f, None, f"no entry in {example or '.env.example (missing)'}",
+    undocumented = {k: f for k, f in sorted(used_env.items()) if k not in documented}  # 3. undocumented configuration
+    if example:  # the project keeps an env template: each missing name is a real gap
+        for k, f in undocumented.items():
+            out.append(finding(CAP, "medium", f"Env var {k} used but not documented", f, None, f"no entry in {example}",
                                "verified", "Document it in .env.example (name only)", priority=3))
+    elif undocumented:  # libraries often have no template: one low note, not a wall of findings
+        out.append(finding(CAP, "low", f"{len(undocumented)} env vars read but no .env.example exists", None, None,
+                           ", ".join(list(undocumented)[:10]), "verified", "Add .env.example if this is an application", priority=3))
     for r in rows:  # 4. docs referencing files that no longer exist
         if r["path"].lower().endswith("readme.md"):
             for ref in set(re.findall(r"`([\w./-]+\.(?:py|js|ts|json|toml|yaml|yml|sh))`", ctx.read(r["path"]))):

@@ -4,10 +4,11 @@ import ast
 import re
 from itertools import combinations
 
-from ..engine.core import call_name, finding, is_test, result, route_of
+from ..engine.core import call_name, decorators, finding, is_test, result, route_of
 
 CAP = "collision"
-SQL_WRITE = re.compile(r"(?i)\b(?:insert\s+into|update|delete\s+from)\s+[`\"]?(\w+)")
+# UPDATE must be followed by SET, so English prose like "update the cache" isn't read as SQL
+SQL_WRITE = re.compile(r"(?i)\b(?:insert\s+into\s+[`\"]?(\w+)|update\s+[`\"]?(\w+)[`\"]?\s+set\b|delete\s+from\s+[`\"]?(\w+))")
 JS_ROUTE = re.compile(r"""\b(?:app|router)\.(get|post|put|delete|patch)\(\s*['"]([^'"]+)['"]""")
 
 
@@ -22,7 +23,10 @@ def run(ctx, **_):
         for n in ast.walk(tree):
             if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and (r := route_of(n)):
                 for m in r[1]:
-                    routes.setdefault((m, r[0]), []).append((rel, n.lineno, n.name))
+                    # same router object within the same (nested) project: separate example apps don't collide
+                    owner = next((x for x in ctx.graph.roots if x and rel.startswith(x + "/")), "")
+                    recv = ".".join(d for d in decorators(n) if d.endswith(("route", "get", "post", "put", "delete", "patch")))
+                    routes.setdefault((m, r[0], owner, recv.rsplit(".", 1)[0]), []).append((rel, n.lineno, n.name))
             if isinstance(n, ast.Call) and call_name(n) in ("os.environ.get", "os.getenv", "getenv") and n.args and isinstance(n.args[0], ast.Constant):
                 default = ast.get_source_segment(src, n.args[1]) if len(n.args) > 1 else None
                 envs.setdefault(n.args[0].value, []).append((rel, n.lineno, default))
@@ -30,11 +34,11 @@ def run(ctx, **_):
         if is_test(rel):
             continue
         for m in SQL_WRITE.finditer(src):
-            tables.setdefault(m.group(1).lower(), set()).add(rel)
+            tables.setdefault(next(g for g in m.groups() if g).lower(), set()).add(rel)
         for m in JS_ROUTE.finditer(src):
-            routes.setdefault((m.group(1).upper(), m.group(2)), []).append((rel, src.count("\n", 0, m.start()) + 1, "handler"))
+            routes.setdefault((m.group(1).upper(), m.group(2), next((x for x in ctx.graph.roots if x and rel.startswith(x + "/")), ""), "js"), []).append((rel, src.count("\n", 0, m.start()) + 1, "handler"))
     shared = {}
-    for (method, path), defs in routes.items():
+    for (method, path, *_), defs in routes.items():
         if len(defs) > 1:
             out.append(finding(CAP, "high", f"Route {method} {path} registered {len(defs)} times: one handler shadows the other",
                                defs[1][0], defs[1][1], "; ".join(f"{f}:{l} {fn}" for f, l, fn in defs), "verified",

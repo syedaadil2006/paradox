@@ -1,5 +1,6 @@
 """Dependency Extinction: what if a library or external service disappeared? With --execute, the
 library is shadowed by an ImportError stub in a disposable copy and every module is re-imported."""
+import configparser
 import json
 import re
 import sys
@@ -29,13 +30,31 @@ def manifest_deps(ctx):
                     if m and not line.lstrip().startswith(("#", "-")):
                         deps[m.group(1).lower()] = rel
             elif name == "pyproject.toml":
-                for d in tomllib.loads(ctx.read(rel)).get("project", {}).get("dependencies", []):
-                    deps[re.match(r"[A-Za-z0-9_.\-]+", d).group(0).lower()] = rel
+                t = tomllib.loads(ctx.read(rel))
+                p = t.get("project", {})
+                specs = list(p.get("dependencies", []))
+                specs += [d for g in p.get("optional-dependencies", {}).values() for d in g]
+                specs += [d for g in t.get("dependency-groups", {}).values() for d in g if isinstance(d, str)]
+                specs += list(t.get("tool", {}).get("poetry", {}).get("dependencies", {}))
+                for d in specs:
+                    m = re.match(r"[A-Za-z0-9_.\-]+", d)
+                    if m:
+                        deps.setdefault(m.group(0).lower(), rel)
+            elif name == "setup.cfg":
+                cfg = configparser.ConfigParser(interpolation=None)
+                cfg.read_string(ctx.read(rel))
+                blocks = [cfg.get("options", k, fallback="") for k in ("install_requires", "tests_require", "setup_requires")]
+                blocks += [v for _, v in cfg.items("options.extras_require")] if cfg.has_section("options.extras_require") else []
+                for blk in blocks:
+                    for line in blk.splitlines():
+                        m = re.match(r"\s*([A-Za-z][A-Za-z0-9_.\-]*)\s*(?:[<>=!~;\[]|$)", line)
+                        if m:
+                            deps.setdefault(m.group(1).lower(), rel)
             elif name == "package.json":
                 j = json.loads(ctx.read(rel))
                 for k in ("dependencies", "devDependencies"):
                     deps.update({d: rel for d in j.get(k, {})})
-        except (ValueError, tomllib.TOMLDecodeError):  # paradox: ignore (skip unparseable manifest)
+        except (ValueError, tomllib.TOMLDecodeError, configparser.Error):  # paradox: ignore (skip unparseable manifest)
             continue
     return deps
 
@@ -56,7 +75,7 @@ def run(ctx, dep=None, **_):
         crit = "critical" if len(prod) >= 3 else "high" if prod else "low"
         report.append({"dependency": d, "manifest": src, "files": len(prod), "fallback": bool(guarded), "criticality": crit})
         if prod and not guarded:
-            out.append(finding(CAP, "high" if crit == "critical" else "medium", f"No fallback if '{d}' disappears ({len(prod)} files)", prod[0], None,
+            out.append(finding(CAP, "low", f"No fallback if '{d}' disappears ({len(prod)} files)", prod[0], None,
                                ", ".join(prod[:6]), "inferred", "Wrap behind an adapter interface; make import optional with graceful degradation"))
         if not fs and not is_test(src):
             out.append(finding(CAP, "low", f"Declared but unused dependency '{d}'", src, None, "no imports found", "inferred", "Remove if truly unused"))

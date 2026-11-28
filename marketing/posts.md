@@ -12,11 +12,11 @@ All numbers come from BENCHMARKS.md. Keep the caveats in.
 1. AI agents write code that *looks* done. PARADOX is a skill that checks whether it is. 🧵
 2. RealityCheck on a demo shop: `verify_token()` always returns True, the "Export CSV" button has an empty onClick, and checkout swallows payment errors. [GIF]
 3. FeatureAfterlife: "what if we delete subscriptions in a year?" It deletes it in a throwaway copy and re-imports everything. auth.py breaks, because access control depends on `is_premium`.
-4. TokenZero: on PARADOX's own 41k-token repo, the findings an agent reads are ~2.3k tokens (−94%, estimated). On tiny projects it's *bigger* than the source; it's not magic.
+4. TokenZero: on PARADOX's own 57k-token repo, the findings an agent reads are ~2.8k tokens (−95.1%, estimated). On tiny projects it's *bigger* than the source; it's not magic.
 5. Honest status: 16 capabilities, CI on 3 OSes, RealityCheck runtime mode clicks real buttons in Chromium, host-token savings not measured yet. Help me benchmark it.
 6. Install: git clone + one installer, or clone it into ~/.claude/skills. Feedback very welcome.
 
-**Benchmark post:** chart `assets/benchmarks/context.svg` (export it as PNG) + "−94% on a real repo, +137% on a toy one. Here's why."
+**Benchmark post:** chart `assets/benchmarks/context.svg` (export it as PNG) + "−95.1% on a real repo, +138% on a toy one. Here's why."
 
 ## Reddit: r/ClaudeAI (read the current rules first; flair it as a project / self-promo)
 **Title:** I made a Claude Code skill that checks AI-written code for fake features and gives Claude evidence instead of whole files
@@ -42,7 +42,7 @@ See `hacker-news-brief.md`. Write the post yourself; HN asks for posts in the au
 - **FAQ:** Does it call an LLM? No. Does it run my code? Only with `--execute`, in a copy or with `--docker`. Which languages? Python fully, JS/TS partly.
 
 ## DEV / blog outlines
-1. *Why AI coding agents waste context*, with a measured −94% vs +137%
+1. *Why AI coding agents waste context*, with a measured −95.1% vs +138%
 2. *RealityCheck: 9 signs AI-generated code is faking it* (each with a demo snippet)
 3. *FeatureAfterlife: test the deletion before you ship the feature*
 4. *Local-first agent skills: put the deterministic work in scripts, not prompts*

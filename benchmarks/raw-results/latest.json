@@ -1,5 +1,5 @@
 {
-  "paradox_version": "0.1.0",
+  "paradox_version": "0.2.0",
   "python": "3.12.10",
   "os": "Windows-11-10.0.26200-SP0",
   "date": "2026-11-28",
@@ -9,16 +9,16 @@
     {
       "project": "demo: buggy_shop",
       "est_tokens_raw_source": 987,
-      "est_tokens_paradox_output": 2342,
-      "cold_s_median": 0.116,
-      "warm_s_median": 0.075,
+      "est_tokens_paradox_output": 2348,
+      "cold_s_median": 0.117,
+      "warm_s_median": 0.078,
       "warm_cache_hits": 6,
       "capabilities": 8,
       "warm_files_reparsed": 0,
       "files_indexed": 14,
       "findings": 28,
-      "medium_plus_findings": 24,
-      "context_reduction_pct": -137.3,
+      "medium_plus_findings": 22,
+      "context_reduction_pct": -137.9,
       "recall_static": "25/25",
       "missed_static": [],
       "findings_outside_planted_list": 3,
@@ -28,30 +28,30 @@
     {
       "project": "clean_lib (FP check)",
       "est_tokens_raw_source": 221,
-      "est_tokens_paradox_output": 252,
-      "cold_s_median": 0.425,
-      "warm_s_median": 0.379,
+      "est_tokens_paradox_output": 249,
+      "cold_s_median": 0.503,
+      "warm_s_median": 0.403,
       "warm_cache_hits": 6,
       "capabilities": 8,
       "warm_files_reparsed": 0,
       "files_indexed": 4,
       "findings": 1,
       "medium_plus_findings": 0,
-      "context_reduction_pct": -14.0
+      "context_reduction_pct": -12.7
     },
     {
       "project": "paradox repo itself",
-      "est_tokens_raw_source": 41170,
-      "est_tokens_paradox_output": 2352,
-      "cold_s_median": 3.492,
-      "warm_s_median": 1.597,
+      "est_tokens_raw_source": 57301,
+      "est_tokens_paradox_output": 2804,
+      "cold_s_median": 4.643,
+      "warm_s_median": 2.246,
       "warm_cache_hits": 6,
       "capabilities": 8,
       "warm_files_reparsed": 0,
-      "files_indexed": 44,
-      "findings": 29,
-      "medium_plus_findings": 25,
-      "context_reduction_pct": 94.3
+      "files_indexed": 69,
+      "findings": 35,
+      "medium_plus_findings": 11,
+      "context_reduction_pct": 95.1
     }
   ]
 }

@@ -69,16 +69,16 @@ def static(ctx):
         for fn in [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]:
             loops = [n for n in ast.walk(fn) if isinstance(n, (ast.For, ast.While))]
             if any(isinstance(m, (ast.For, ast.While)) and m is not l for l in loops for m in ast.walk(l)):
-                yield finding(CAP, "medium", "Nested loops: O(n^2) growth as data increases", rel, fn.lineno, f"def {fn.name}", "inferred",
+                yield finding(CAP, "low", "Nested loops: O(n^2) growth as data increases", rel, fn.lineno, f"def {fn.name}", "inferred",
                               "Use a set/dict index; verify with `--execute` scaling test")
             if any(isinstance(n, ast.Call) and call_name(n) == fn.name for n in ast.walk(fn)):
-                yield finding(CAP, "medium", "Unbounded recursion: RecursionError on deep inputs", rel, fn.lineno, f"{fn.name} calls itself", "inferred",
+                yield finding(CAP, "low", "Unbounded recursion: RecursionError on deep inputs", rel, fn.lineno, f"{fn.name} calls itself", "inferred",
                               "Convert to iteration or bound depth")
         lines = src.splitlines()
         for n in ast.walk(tree):
             if hasattr(n, "lineno") and suppressed(lines[n.lineno - 1]):
                 continue
-            if isinstance(n, ast.Constant) and isinstance(n.value, str) and re.match(r"(?is)\s*select\b", n.value) and not re.search(r"(?i)\blimit\b|\bwhere\b", n.value):
+            if isinstance(n, ast.Constant) and isinstance(n.value, str) and re.match(r"(?is)\s*select\b.+\bfrom\s+\w", n.value) and not re.search(r"(?i)\blimit\b|\bwhere\b", n.value):
                 yield finding(CAP, "medium", "Unbounded SELECT (no WHERE/LIMIT): slows with table growth", rel, n.lineno, n.value[:120], "inferred", "Paginate / add index-backed filters")
             if isinstance(n, ast.Constant) and n.value in (2147483647, 4294967295, 0xFFFFFFFF):  # paradox: ignore (rule definition)
                 yield finding(CAP, "low", "32-bit numeric limit hardcoded", rel, n.lineno, str(n.value), "inferred", "Confirm limit holds as volumes grow")

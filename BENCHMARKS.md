@@ -19,14 +19,27 @@ Reproduce: `python benchmarks/scripts/run_benchmarks.py`. That writes [benchmark
 
 | Project | Files | Raw | PARADOX | Change | Cold | Warm | Warm cache hits | Warm re-parsed | Detection |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| PARADOX repo | 43 | 41,170 | 2,352 | −94.3% | 3.49 s | 1.60 s | 6/8 | 0 | n/a |
-| buggy_shop demo | 14 | 987 | 2,342 | +137.3% | 0.12 s | 0.08 s | 6/8 | 0 | 25/25 static, 4/4 `--execute` |
-| clean_lib | 4 | 221 | 252 | +14.0% | 0.43 s | 0.38 s | 6/8 | 0 | 0 medium+ findings |
+| PARADOX repo | 69 | 57,301 | 2,804 | −95.1% | 4.643 s | 2.246 s | 6/8 | 0 | n/a |
+| buggy_shop demo | 14 | 987 | 2,348 | +137.9% | 0.117 s | 0.078 s | 6/8 | 0 | 25/25 static, 4/4 `--execute` |
+| clean_lib | 4 | 221 | 249 | +12.7% | 0.503 s | 0.403 s | 6/8 | 0 | 0 medium+ findings |
 
 Notes:
 - Security and Intent are **never cached** by design, which is why warm runs show 6/8 hits.
 - On buggy_shop, 3 findings fall outside the planted list. Example: `checkout()` also lacks an idempotency key, which is a true issue that wasn't planted.
 - **Known miss, excluded from the truth set:** the CSV-export requirement in Intent Guardian counts as "evidence found" because the text `Export CSV` appears on a button. RealityCheck flags that same button as an empty handler. Pattern-based intent checks can be fooled by UI text, so cross-check them with RealityCheck.
+
+## False positives on popular real repos
+
+PARADOX was run (`full --mode deep`, static) on three well-known Python projects, and every medium-or-higher finding was reviewed by hand. Most were false positives, which were fixed in the rules: optional `try/except ImportError` and `TYPE_CHECKING` imports, `src/` layouts, abstract `NotImplementedError` methods, examples inside docstrings, separate example apps sharing a route, English prose matched as SQL, and per-file repetition of the same missing dependency.
+
+| Repo | Medium+ before fixes | Medium+ after fixes |
+|---|---:|---:|
+| [psf/requests](https://github.com/psf/requests) @ `3c7baaa` | 57 | 10 |
+| [pallets/flask](https://github.com/pallets/flask) @ `49943b5` | 206 | 9 |
+| [httpie/cli](https://github.com/httpie/cli) @ `5b604c3` | 160 | 23 |
+| **Total** | **423** | **42** |
+
+What remains is mostly defensible: swallowed exceptions, `verify=False` offered as a user option (httpie), Flask's deliberate `exec` when loading config files, and md5/sha1 used for non-security digests. Raw data is in [benchmarks/raw-results/real-repos.json](benchmarks/raw-results/real-repos.json). Reproduce with `python benchmarks/scripts/real_repos.py . <dir-with-clones>`. Detection on the planted demo stayed at 25/25 / 4/4 after the fixes.
 
 ## What is NOT measured (yet)
 
@@ -34,4 +47,4 @@ Notes:
 - Large real-world repositories, and languages other than Python/JS.
 - Precision on code written by other people. The demo's defects were planted by the author, so recall there is an upper bound, not a field result.
 
-**Takeaway:** PARADOX shrinks model-visible context dramatically on real-sized code (−94% here). On toy projects it doesn't, and the detection numbers come from a small demo.
+**Takeaway:** PARADOX shrinks model-visible context dramatically on real-sized code (−95.1% here). On toy projects it doesn't, and the detection numbers come from a small demo.

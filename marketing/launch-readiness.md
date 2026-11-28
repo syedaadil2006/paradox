@@ -9,7 +9,7 @@ Every claim below was checked in this repository on the date shown. ✅ = verifi
 | Automated tests | ✅ | 37 tests; CI green on Windows, macOS and Linux × Python 3.11/3.13; the Docker e2e test runs on Linux CI |
 | Detection on the planted demo | ✅ | 25/25 static, 4/4 `--execute` (BENCHMARKS.md) |
 | False positives on clean code | ✅ | 0 findings of medium severity or higher on `examples/clean_lib` |
-| TokenZero reduces model-visible context | ⚠️ | −94.3% (estimated) on a 41k-token repo; **larger** than the source on tiny projects; host tokens not measured |
+| TokenZero reduces model-visible context | ⚠️ | −95.1% (estimated) on a 57k-token repo; **larger** than the source on tiny projects; host tokens not measured |
 | Reports contain only real results | ✅ | `engine/report.py` renders stored results, shows "Not Executed" for capabilities that didn't run, and computes no aggregate score |
 | Hardcoded or dummy results in PARADOX itself | ✅ none | RealityCheck self-scan: 0 findings (`paradox full --project .`) |
 | Security self-scan | ✅ | 0 security findings; rule definitions are suppressed with documented reasons |

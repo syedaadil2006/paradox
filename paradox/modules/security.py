@@ -51,10 +51,16 @@ def _access_control(rel, tree, src):
 
 def scan(ctx):
     out = []
+    docs = {}  # Python docstring line ranges: examples in docs are not code
+    for rel, tree, _ in ctx.py(tests=False):
+        docs[rel] = {ln for n in ast.walk(tree) if isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant)
+                     and isinstance(n.value.value, str) for ln in range(n.lineno, n.end_lineno + 1)}
     for rel, src in ctx.text_files():
         if is_test(rel):
             continue
         for i, line in enumerate(src.splitlines(), 1):
+            if i in docs.get(rel, ()):
+                continue
             for rx, sev, title, cwe in LINE_RULES:
                 if rx.search(line) and not line.lstrip().startswith(("#", "//")) and not suppressed(line):
                     out.append(finding(CAP, sev, title, rel, i, redact(line.strip())[:200], "verified", "Remediate per " + cwe, cwe=cwe))
