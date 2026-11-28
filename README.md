@@ -31,6 +31,16 @@
 
 PARADOX is a standard [Agent Skills](https://agentskills.io) folder (`SKILL.md` + scripts). It runs from its own folder with **Python 3.11+ only**: no pip, no API key, no cloud.
 
+**One command** (needs Node.js; uses the [skills.sh](https://skills.sh) CLI):
+
+```sh
+npx skills add syedaadil2006/paradox -a claude-code codex cursor
+```
+
+Add `-g` to install for your user instead of the current project. Tested with skills CLI 1.9.1 on 2026-11-28: it installs to `.agents/skills/paradox` (read by Codex and Cursor), links it into `.claude/skills` for Claude Code, and the skill ran from both paths.
+
+**No Node.js?** Use the bundled installer:
+
 ```sh
 # macOS / Linux: installs for Claude Code + Codex (Cursor reads both folders)
 git clone https://github.com/syedaadil2006/paradox && cd paradox && sh installers/install.sh
@@ -159,7 +169,7 @@ All 16 capabilities share one engine: an index, a dependency graph, a SQLite sto
 
 Installer options: `-Agents claude,codex,cursor,agents` / `sh installers/install.sh claude cursor`. Uninstall with `-Uninstall` / `UNINSTALL=1`. The installer refuses to overwrite any folder that isn't a previous PARADOX install. You can also simply `git clone` the repo **into** a skills folder; the repository root is a valid skill.
 
-The [skills.sh](https://skills.sh) installer (`npx skills add syedaadil2006/paradox`) should work because the repo follows the Agent Skills layout, but **it has not been tested yet**.
+`npx skills add syedaadil2006/paradox -a <agents>` is tested; see [Install](#install-about-60-seconds). Pass agents space-separated, e.g. `-a claude-code codex cursor`.
 
 ## Usage examples
 

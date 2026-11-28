@@ -22,7 +22,7 @@ Every claim below was checked in this repository on the date shown. ✅ = verifi
 | Claude Code | ✅ | installed; shown in Claude Code's skill list |
 | Codex loading | ✅ | Codex CLI 0.172.0 found and used the skill (`codex exec`, 12,967 tokens for the task) |
 | Cursor loading | ⚠️ | not yet run inside Cursor |
-| `npx skills add syedaadil2006/paradox` | ❌ not tested | should work given the layout; test before advertising it as "one command" |
+| `npx skills add syedaadil2006/paradox` | ✅ | skills CLI 1.9.1: found the skill, installed for Claude Code/Codex/Cursor (project scope), and the skill ran from both install paths |
 | `pip install git+…` | ⚠️ | the editable install works; the non-editable install from git was not run |
 
 ## Gaps that matter for a launch (be upfront about them)

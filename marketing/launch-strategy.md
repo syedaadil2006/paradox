@@ -6,7 +6,7 @@ Principle: earn attention with things people can verify in under a minute (the d
 | Day | Action | Done when |
 |---|---|---|
 | 1 | Apply GitHub settings (`github-settings.md`), upload the social preview | Topics and preview are visible |
-| 2 | Test `npx skills add syedaadil2006/paradox` in a clean environment; fix or remove the claim | Result written into the README |
+| 2 | ~~Test `npx skills add`~~ ✅ done 2026-11-28 | README updated |
 | 3 | Load the skill inside Codex and Cursor; record what happens | Compatibility table updated with ✅/❌ |
 | 4–5 | **Host-token benchmark**: 3 tasks × with/without PARADOX in Claude Code, filling in `benchmarks/reports/agent-comparison-template.md` | Real numbers, or an honest "no difference" |
 | 6 | Run PARADOX on 3 popular public repos; note false positives and fix the worst | FP issues filed and fixed |
