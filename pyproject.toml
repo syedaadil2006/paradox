@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paradox-skill"
+version = "0.1.0"
+description = "PARADOX: local-first software future-testing engine and AI agent skill"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = []  # core is standard library only
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+security = ["bandit>=1.7"]
+
+[project.scripts]
+paradox = "paradox.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["paradox*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

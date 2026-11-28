@@ -1,0 +1,86 @@
+"""RealityCheck: detect fake, stubbed, hardcoded or disconnected functionality."""
+import ast
+import re
+
+from ..engine.core import body_without_doc, finding, is_test, result, route_of, suppressed
+
+CAP = "reality"
+CRITICAL_NAMES = re.compile(r"pay|charge|refund|auth|login|verify|validate|permission|send|save|delete|upload|transfer", re.I)
+TODO = re.compile(r"(#|//|/\*)\s*(TODO|FIXME|XXX|HACK)\b[:\s]*(.*)")
+JS_RULES = [
+    (re.compile(r"on[A-Z]\w*=\{\s*\(\s*\)\s*=>\s*\{\s*\}\s*\}"), "high", "Empty UI event handler", "non-functional"),
+    (re.compile(r"catch\s*(\([^)]*\))?\s*\{\s*\}"), "medium", "Silently swallowed exception", "partially functional"),
+    (re.compile(r"(?:function\s+\w+|=>)\s*\([^)]*\)\s*\{\s*\}|function\s+\w+\s*\([^)]*\)\s*\{\s*\}"), "medium", "Empty function body", "non-functional"),
+    (re.compile(r"(alert|toast\w*)\(\s*['\"][^'\"]*(success|saved|done|sent)", re.I), "low", "Success message shown; confirm an operation actually ran", "not verified"),
+]
+
+
+def _stub_kind(fn):
+    b = body_without_doc(fn)
+    if not b:
+        return "empty"
+    if all(isinstance(s, ast.Pass) or (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant) and s.value.value is Ellipsis) for s in b):
+        return "pass"
+    if len(b) == 1 and isinstance(b[0], ast.Raise) and "NotImplementedError" in ast.dump(b[0]):
+        return "not-implemented"
+    if len(b) == 1 and isinstance(b[0], ast.Return) and isinstance(b[0].value, (ast.Constant, ast.Dict, ast.List)):
+        v = b[0].value
+        if isinstance(v, ast.Dict) and not all(isinstance(x, ast.Constant) for x in v.values):
+            return None
+        return "constant"
+    return None
+
+
+def run(ctx, **_):
+    out, cls = [], {}
+    for rel, tree, src in ctx.py():
+        test = is_test(rel)
+        for fn in [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]:
+            key = f"{rel}::{fn.name}"
+            if test:
+                if fn.name.startswith("test") and not any(
+                        isinstance(n, ast.Assert) or (isinstance(n, ast.Attribute) and n.attr.startswith(("assert", "raises", "fail")))
+                        or (isinstance(n, ast.Name) and n.id in ("raises",)) for n in ast.walk(fn)):
+                    out.append(finding(CAP, "medium", "Test validates nothing (no assertion)", rel, fn.lineno,
+                                       f"def {fn.name}(...) has no assert", "verified", "Add assertions on observable behaviour"))
+                continue  # mocks/stubs inside tests are intentional
+            if fn.name.startswith("__") or any("abstract" in ast.dump(d) or "overload" in ast.dump(d) for d in fn.decorator_list):
+                continue
+            kind, route = _stub_kind(fn), route_of(fn)
+            if kind in ("empty", "pass", "not-implemented"):
+                sev = "high" if route or CRITICAL_NAMES.search(fn.name) else "medium"
+                cls[key] = "non-functional"
+                out.append(finding(CAP, sev, f"Stub function does nothing ({kind})", rel, fn.lineno,
+                                   f"def {fn.name}: body is {kind}", "verified", "Implement or remove; do not expose as working"))
+            elif kind == "constant" and (route or CRITICAL_NAMES.search(fn.name) or re.search(r"stat|count|total|metric|dashboard", fn.name, re.I)):
+                cls[key] = "mock implementation"
+                line = ast.get_source_segment(src, fn.body[-1]) or ""
+                out.append(finding(CAP, "high" if CRITICAL_NAMES.search(fn.name) else "medium",
+                                   "Returns a hardcoded value" + (f" from route {route[0]}" if route else ""), rel, fn.lineno,
+                                   line[:200], "verified", "Compute from real data/services; add a test proving it changes with input"))
+            lines = src.splitlines()
+            for h in [n for n in ast.walk(fn) if isinstance(n, ast.ExceptHandler) and not suppressed(lines[n.lineno - 1])]:
+                if all(isinstance(s, (ast.Pass, ast.Continue)) or (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant)) for s in h.body):
+                    cls.setdefault(key, "partially functional")
+                    out.append(finding(CAP, "medium", "Exception silently swallowed", rel, h.lineno,
+                                       ast.get_source_segment(src, h).splitlines()[0], "verified", "Log, re-raise, or handle explicitly"))
+            cls.setdefault(key, "not verified")
+    for rel, src in ctx.text_files():
+        if is_test(rel):
+            continue
+        for i, line in enumerate(src.splitlines(), 1):
+            m = TODO.search(line)
+            if m:
+                out.append(finding(CAP, "low", f"{m.group(2)} marker: incomplete work", rel, i, line.strip()[:200], "verified", "Resolve or track"))
+        if rel.endswith((".js", ".jsx", ".ts", ".tsx", ".mjs")):
+            for rx, sev, title, c in JS_RULES:
+                for m in rx.finditer(src):
+                    ln = src.count("\n", 0, m.start()) + 1
+                    cls[f"{rel}:{ln}"] = c
+                    out.append(finding(CAP, sev, title, rel, ln, m.group(0)[:200], "verified" if c != "not verified" else "inferred",
+                                       "Wire to a real implementation"))
+    counts = {}
+    for v in cls.values():
+        counts[v] = counts.get(v, 0) + 1
+    return result(CAP, "verified", f"{len(out)} findings; classifications {counts}. Static analysis only: "
+                  "nothing is marked 'verified functional' without runtime evidence.", out, classifications=cls, counts=counts)

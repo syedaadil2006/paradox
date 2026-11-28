@@ -1,0 +1,5 @@
+{"requirements": [
+  {"id": "R1", "text": "Shop must work offline (no network calls)", "type": "must_not", "pattern": "urlopen|requests\\.|fetch\\("},
+  {"id": "R2", "text": "Admins can export orders as CSV", "type": "must", "pattern": "\\bcsv\\b"},
+  {"id": "R3", "text": "Checkout feels fast", "type": "must"}
+]}
