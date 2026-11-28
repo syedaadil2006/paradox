@@ -281,3 +281,39 @@ def test_cli_full_and_report(shop, capsys):
     assert main(["cache", "clear", "--project", str(shop)]) == 0
     assert main(["impact", "--project", str(shop), "--json"]) == 1  # validation error -> failed status
     assert main(["scan", "--project", str(tmp := shop / "nope")]) == 2 or not tmp.exists()
+
+
+# ---------- Docker isolation ----------
+from paradox.engine.safety import DEFAULT_IMAGE, docker_cmd, docker_ready, sandbox_env  # noqa: E402
+
+
+def test_docker_cmd_is_locked_down(tmp_path, monkeypatch):
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "leak-me")
+    env = sandbox_env(extra={"PYTHONPATH": str(tmp_path / "stub")})
+    c = docker_cmd([sys.executable, "run.py", str(tmp_path / "x")], tmp_path, env, "img:1")
+    s = " ".join(c)
+    for flag in ("--network none", "--cap-drop ALL", "--read-only", "--pull never", "--pids-limit", "--memory"):
+        assert flag in s
+    assert f"{tmp_path.resolve()}:/work" in c and c.count("-v") == 1  # only the copy is mounted
+    assert "docker.sock" not in s and "leak-me" not in s and "PATH=" not in s.replace("PYTHONPATH=", "")
+    assert c[c.index("img:1") + 1:] == ["python", "run.py", "/work/x"]
+    assert "PYTHONPATH=/work/stub" in c
+
+
+def test_docker_preflight_fails_loudly(shop):
+    # A missing image/daemon must be a 'failed' run, never fake test failures or killed mutants.
+    ctx = Context(shop, execute=True, docker="paradox-no-such-image:0")
+    r = run_capability(ctx, "future")
+    assert r["status"] == "failed" and ("docker" in r["summary"] or "image" in r["summary"])
+
+
+needs_docker = pytest.mark.skipif(docker_ready(DEFAULT_IMAGE) is not None, reason=f"needs Docker and {DEFAULT_IMAGE}")
+
+
+@needs_docker
+def test_docker_fuzz_reproduces_and_blocks_network(shop):
+    ctx = Context(shop, execute=True, docker=DEFAULT_IMAGE)
+    r = run_capability(ctx, "future")
+    assert "average() raises ZeroDivisionError" in titles(r)
+    net = ctx.run([sys.executable, "-c", "import socket; socket.create_connection(('1.1.1.1', 53), 3)"], shop, timeout=60)
+    assert not net["ok"] and "Traceback" in net["tail"]

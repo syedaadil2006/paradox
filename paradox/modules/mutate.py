@@ -3,7 +3,7 @@ import ast
 import copy
 
 from ..engine.core import finding, result
-from ..engine.safety import parse_cmd, run as srun, sandbox_env
+from ..engine.safety import parse_cmd, sandbox_env
 from ..engine.sandbox import copy_of
 
 CAP = "mutate"
@@ -58,14 +58,14 @@ def run(ctx, target=None, **_):
     out, killed, survived, rows = [], 0, 0, []
     with copy_of(ctx.root) as d:
         env, to = sandbox_env(), ctx.limits["timeout"]
-        base = srun(cmd, d, timeout=to, env=env, log_dir=ctx.dir / "logs")
+        base = ctx.run(cmd, d, timeout=to, env=env, log_dir=ctx.dir / "logs")
         if not base["ok"]:
             return result(CAP, "inconclusive", f"Baseline tests fail (exit {base['code']}); mutation score would be meaningless.", baseline=base["tail"][-800:])
         per = max(10, int(base["duration"] * 4) + 5)
         f = d / target
         for line, desc, code in mutants(src, ctx.limits["mutations"]):
             f.write_text(code, encoding="utf-8")
-            r = srun(cmd, d, timeout=per, env=env)
+            r = ctx.run(cmd, d, timeout=per, env=env)
             dead = not r["ok"]
             killed += dead
             survived += not dead

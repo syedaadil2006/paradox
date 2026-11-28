@@ -8,6 +8,7 @@ import time
 from .engine import report
 from .engine.core import VERSION, Context, est_tokens, run_capability
 from .engine.router import route
+from .engine.safety import DEFAULT_IMAGE, docker_ready
 from .modules import FULL, REGISTRY
 from .modules.tokens import stats
 
@@ -78,7 +79,9 @@ def doctor():
         limits.append("default test commands for impact/mutate need pytest (or pass --cmd)")
     if not tools["bandit"]:
         limits.append("security uses built-in rules only")
-    limits.append("Docker isolation is not used yet; disposable copies are NOT a security sandbox")
+    d = docker_ready(DEFAULT_IMAGE) if tools["docker"] else "docker is not installed"
+    if d:
+        limits.append(f"--docker unavailable ({d}); without it, disposable copies are NOT a security sandbox")
     limits.append("Playwright browser verification not implemented; RealityCheck is static")
     return {"paradox": VERSION, "python": sys.version.split()[0], "tools": tools, "python_packages": py, "limitations": limits}
 
@@ -93,6 +96,8 @@ def main(argv=None):
     common.add_argument("--budget", type=int, help="max estimated tokens of findings PARADOX returns (critical/high are never dropped)")
     common.add_argument("--execute", action="store_true", help="approve running project code inside disposable copies")
     common.add_argument("--cmd", help="test/smoke command used by execution capabilities")
+    common.add_argument("--docker", nargs="?", const=DEFAULT_IMAGE, metavar="IMAGE",
+                        help=f"run project code in a locked-down container (default image {DEFAULT_IMAGE}; must contain your test deps)")
     common.add_argument("--max-runtime", type=int, help="per-command timeout in seconds")
     common.add_argument("--fresh", action="store_true", help="ignore cached results")
     common.add_argument("--dry-run", action="store_true", help="show what would run, do nothing")
@@ -121,7 +126,7 @@ def main(argv=None):
         print(json.dumps(d, indent=2))
         return 0
     try:
-        ctx = Context(args.project, mode=args.mode, budget=args.budget, execute=args.execute, no_ai=args.no_ai, cmd=args.cmd, quiet=args.quiet)
+        ctx = Context(args.project, mode=args.mode, budget=args.budget, execute=args.execute, no_ai=args.no_ai, cmd=args.cmd, quiet=args.quiet, docker=args.docker)
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

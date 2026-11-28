@@ -3,7 +3,7 @@ disposable copy. Fault injection is env/file based (best-effort); use Docker for
 import time
 
 from ..engine.core import finding, result
-from ..engine.safety import run as srun, sandbox_env
+from ..engine.safety import sandbox_env
 from ..engine.sandbox import copy_of
 
 CAP = "disaster"
@@ -42,9 +42,9 @@ def run(ctx, **_):
                 mutate(d)
             env = sandbox_env(block_network=True, extra=env_extra)
             t = time.time()
-            r = srun(ctx.cmd, d, timeout=ctx.limits["timeout"], env=env, log_dir=ctx.dir / "logs")
+            r = ctx.run(ctx.cmd, d, timeout=ctx.limits["timeout"], env=env, log_dir=ctx.dir / "logs")
             if mutate == "twice" and r["ok"]:
-                r = srun(ctx.cmd, d, timeout=ctx.limits["timeout"], env=env, log_dir=ctx.dir / "logs")
+                r = ctx.run(ctx.cmd, d, timeout=ctx.limits["timeout"], env=env, log_dir=ctx.dir / "logs")
             dur = round(time.time() - t, 2)
         traceback = "Traceback (most recent call last)" in r["tail"]
         row = {"scenario": name, "survived": r["ok"], "exit": r["code"], "duration_s": dur, "raw_traceback": traceback, "log": r["log"]}

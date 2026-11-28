@@ -6,7 +6,7 @@ import re
 import sys
 
 from ..engine.core import call_name, finding, result, suppressed
-from ..engine.safety import run as srun, sandbox_env
+from ..engine.safety import sandbox_env
 from ..engine.sandbox import copy_of, parse_marker
 
 CAP = "future"
@@ -95,7 +95,7 @@ def run(ctx, **_):
         files = [r for r, _, _ in ctx.py(tests=False) if not r.endswith(("setup.py", "conftest.py", "__main__.py"))]
         with copy_of(ctx.root) as d:
             (d / "_paradox_fuzz.py").write_text(FUZZ, encoding="utf-8")
-            r = srun([sys.executable, "_paradox_fuzz.py", str(d), str(ctx.limits["fuzz_funcs"])] + files, d,
+            r = ctx.run([sys.executable, "_paradox_fuzz.py", str(d), str(ctx.limits["fuzz_funcs"])] + files, d,
                      timeout=ctx.limits["timeout"], env=sandbox_env(), log_dir=ctx.dir / "logs", tail=200000)
             data = parse_marker(r["tail"])
         if data is None:

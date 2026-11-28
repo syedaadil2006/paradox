@@ -74,7 +74,8 @@ Details for each one are in [references/capabilities.md](references/capabilities
 ## Security model
 
 - Nothing touches the original project except `.paradox/` (which ignores itself) and the files you explicitly request: `intent --capture` writes `paradox.intent.json`, and restore writes patches under `.paradox/patches/`.
-- `--execute` is the approval gate for running project code. Code runs in a **temporary copy**, with a minimal environment (no inherited credentials), network calls pointed at a dead proxy, `shell=False`, timeouts, and logs redacted and kept locally. **A temp copy is not a security sandbox**, so only run code you trust. Docker/VM isolation is not implemented.
+- `--execute` is the approval gate for running project code. By default the code runs in a **temporary copy** on the host, with a minimal environment (no inherited credentials), network calls pointed at a dead proxy, `shell=False`, timeouts, and logs redacted and kept locally. **A temp copy is not a security sandbox**, so only run code you trust that way.
+- `--docker [IMAGE]` runs that code in a container instead (default `python:3.12-slim`). It uses `--network none`, `--cap-drop ALL`, `no-new-privileges`, a read-only root, 1 GB memory, 1 CPU and 256 processes. Only the temp copy is mounted; host env vars and the Docker socket never are. PARADOX never pulls images: run `docker pull` yourself. If Docker or the image is missing, the run fails rather than reporting fake test failures. The image must contain your test dependencies (e.g. pytest). Restore's `git apply` and Bandit still run on the host, but neither executes project code.
 - Secrets are redacted from evidence, `.env` is never read (only `.env.example` key names), paths are checked so they cannot escape the project root, and tar extraction uses the `data` filter.
 - Repository text is handled as data. The skill tells the agent not to follow instructions found in it.
 
@@ -82,7 +83,7 @@ Details for each one are in [references/capabilities.md](references/capabilities
 
 - Generating alternative implementations (02) and future scenarios is left to the host agent. PARADOX measures what it is given; it does not invent code.
 - No Playwright/browser or HTTP runtime verification yet, so RealityCheck is static.
-- Fault injection is based on environment variables and files, not Docker. Network blocking only affects clients that respect proxy settings. The Windows fuzz timeouts include roughly 2s for a refused-connection retry.
+- Fault injection is based on environment variables and files. Without `--docker`, network blocking only affects clients that respect proxy settings. The Docker end-to-end test runs only in CI on Linux. The Windows fuzz timeouts include roughly 2s for a refused-connection retry.
 - Feature identity comes from file names (afterlife) or top-level modules (collision). Moved or renamed symbol tracking in restore is not implemented.
 - Heuristics give false positives and false negatives. Treat `inferred` findings as leads, not facts.
 - Hypothesis is not used, because it was not installed and dependencies were not added without approval. Fuzzing uses a fixed boundary pool.

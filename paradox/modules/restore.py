@@ -46,7 +46,7 @@ def run(ctx, commit=None, **_):
         if ok:
             srun(["git", "apply", str(pfile)], d, timeout=60, env=sandbox_env(block_network=False))
             if ctx.cmd and ctx.execute:
-                t = srun(ctx.cmd, d, timeout=ctx.limits["timeout"], env=sandbox_env(), log_dir=ctx.dir / "logs")
+                t = ctx.run(ctx.cmd, d, timeout=ctx.limits["timeout"], env=sandbox_env(), log_dir=ctx.dir / "logs")
                 tests = {"passed": t["ok"], "exit": t["code"], "tail": t["tail"][-600:]}
     if not ok:
         out.append(finding(CAP, "high", "Reverse patch conflicts with HEAD", None, None, chk["tail"][-300:], "verified",

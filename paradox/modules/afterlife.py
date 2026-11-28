@@ -4,7 +4,7 @@ import re
 import sys
 
 from ..engine.core import finding, is_test, result
-from ..engine.safety import run as srun, sandbox_env
+from ..engine.safety import sandbox_env
 from ..engine.sandbox import IMPORT_CHECK, copy_of, parse_marker
 
 CAP = "afterlife"
@@ -50,14 +50,14 @@ def run(ctx, feature=None, **_):
             for f in files:
                 (d / f).unlink()
             (d / "_paradox_imp.py").write_text(IMPORT_CHECK, encoding="utf-8")
-            r = srun([sys.executable, "_paradox_imp.py", str(d)] + py, d, timeout=ctx.limits["timeout"], env=sandbox_env(), log_dir=ctx.dir / "logs", tail=100000)
+            r = ctx.run([sys.executable, "_paradox_imp.py", str(d)] + py, d, timeout=ctx.limits["timeout"], env=sandbox_env(), log_dir=ctx.dir / "logs", tail=100000)
             res = parse_marker(r["tail"]) or {}
             broken = {k: v for k, v in res.items() if v != "ok"}
             for k, v in broken.items():
                 out.append(finding(CAP, "high", "Module fails to import after removal", k, None, v, "verified", "Decouple before removing"))
             tests = None
             if ctx.cmd:
-                t = srun(ctx.cmd, d, timeout=ctx.limits["timeout"], env=sandbox_env(), log_dir=ctx.dir / "logs")
+                t = ctx.run(ctx.cmd, d, timeout=ctx.limits["timeout"], env=sandbox_env(), log_dir=ctx.dir / "logs")
                 tests = {"passed": t["ok"], "exit": t["code"], "tail": t["tail"][-500:]}
         sim = {"removed_files": files, "modules_checked": len(res), "broken": len(broken), "tests_after_removal": tests or "no --cmd given"}
     hard = len([f for f in out if f["severity"] == "high"])

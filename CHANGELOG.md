@@ -1,4 +1,7 @@
 # Changelog
 
+## Unreleased
+- `--docker [IMAGE]`: run `--execute` workloads in a locked-down container (no network, no capabilities, read-only root, limits), with a preflight that fails loudly.
+
 ## 0.1.0 — 2026-11-28
 - First release: shared engine (incremental index, dependency graph, SQLite store, cache, budgeted compression, router, reports) and all 16 capabilities. 32 tests pass.

@@ -101,14 +101,14 @@ def route_of(fn):
 
 
 class Context:
-    def __init__(self, root, mode="eco", budget=None, execute=False, no_ai=False, cmd=None, quiet=False):
+    def __init__(self, root, mode="eco", budget=None, execute=False, no_ai=False, cmd=None, quiet=False, docker=None):
         self.root = Path(root).resolve()
         if not self.root.is_dir():
             raise ValueError(f"project path does not exist or is not a directory: {root}")
         if mode not in MODES:
             raise ValueError(f"mode must be one of {list(MODES)}")
         self.mode, self.limits, self.budget = mode, MODES[mode], budget
-        self.execute, self.no_ai, self.cmd, self.quiet = execute, no_ai, cmd, quiet
+        self.execute, self.no_ai, self.cmd, self.quiet, self.docker = execute, no_ai, cmd, quiet, docker
         self.dir = self.root / ".paradox"
         self.store = Store(self.dir / "paradox.db")
         self.index = Index(self.root, self.store)
@@ -120,6 +120,16 @@ class Context:
         if self._graph is None:
             self._graph = Graph(self.index.rows())
         return self._graph
+
+    def run(self, cmd, cwd, **kw):
+        """Execute project code: in a container when --docker was given, else on the host (temp copy)."""
+        from .safety import docker_ready, run
+        if self.docker and not getattr(self, "_docker_ok", False):
+            problem = docker_ready(self.docker)
+            if problem:  # never let a broken Docker setup masquerade as failing tests
+                raise RuntimeError(problem)
+            self._docker_ok = True
+        return run(cmd, cwd, docker=self.docker, **kw)
 
     def read(self, rel):
         return (self.root / rel).read_text(encoding="utf-8", errors="replace")
@@ -176,7 +186,7 @@ def run_capability(ctx, name, fresh=False, **opts):
     t = time.time()
     stats = ctx.index.refresh()
     ctx._graph = None
-    key = ctx.fingerprint(name, opts, ctx.execute, ctx.cmd)
+    key = ctx.fingerprint(name, opts, ctx.execute, ctx.cmd, ctx.docker)
     cacheable = getattr(mod, "CACHEABLE", True) and not fresh
     hit = ctx.store.cache_get(key) if cacheable else None
     if hit:

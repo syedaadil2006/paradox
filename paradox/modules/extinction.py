@@ -6,7 +6,7 @@ import sys
 import tomllib
 
 from ..engine.core import finding, is_test, result, suppressed
-from ..engine.safety import run as srun, sandbox_env
+from ..engine.safety import sandbox_env
 from ..engine.sandbox import IMPORT_CHECK, copy_of, parse_marker
 
 CAP = "extinction"
@@ -76,7 +76,7 @@ def run(ctx, dep=None, **_):
             stub.mkdir(parents=True)
             (stub / "__init__.py").write_text(f"raise ImportError('PARADOX: {mod} is extinct')\n")
             (d / "_paradox_imp.py").write_text(IMPORT_CHECK, encoding="utf-8")
-            r = srun([sys.executable, "_paradox_imp.py", str(d)] + py, d, timeout=ctx.limits["timeout"],
+            r = ctx.run([sys.executable, "_paradox_imp.py", str(d)] + py, d, timeout=ctx.limits["timeout"],
                      env=sandbox_env(extra={"PYTHONPATH": str(d / "_paradox_extinct")}), log_dir=ctx.dir / "logs", tail=100000)
         res = parse_marker(r["tail"]) or {}
         dead = {k: v for k, v in res.items() if "extinct" in v}

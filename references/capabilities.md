@@ -1,6 +1,6 @@
 # PARADOX capability reference
 
-Load only the section you need. Every command takes `--project`, `--mode eco|balanced|deep`, `--budget N`, `--json`, `--fresh`, `--execute`, `--cmd`.
+Load only the section you need. Every command takes `--docker [IMAGE]` (containerized execution), `--project`, `--mode eco|balanced|deep`, `--budget N`, `--json`, `--fresh`, `--execute`, `--cmd`.
 
 ## 01 afterlife: FeatureAfterlife
 `paradox afterlife --feature subscriptions [--execute] [--cmd "python -m pytest -q"]`

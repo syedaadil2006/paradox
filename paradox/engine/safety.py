@@ -56,9 +56,55 @@ def parse_cmd(cmd):
     return cmd
 
 
-def run(cmd, cwd, timeout=120, env=None, log_dir: Path = None, tail=3000):
-    """Run without a shell. Returns dict; full log stored locally, only a redacted tail returned."""
+HOST_ONLY_ENV = {"PATH", "SYSTEMROOT", "SYSTEMDRIVE", "TEMP", "TMP", "HOME", "USERPROFILE", "COMSPEC", "PATHEXT"}
+DEFAULT_IMAGE = "python:3.12-slim"
+
+
+def docker_ready(image):
+    """None if `image` can run, else an actionable message. Never pulls images (that needs approval)."""
+    try:
+        p = subprocess.run(["docker", "image", "inspect", image], capture_output=True, text=True, timeout=30)
+    except FileNotFoundError:
+        return "docker is not installed"
+    except subprocess.TimeoutExpired:
+        return "docker did not respond within 30s"
+    if p.returncode == 0:
+        return None
+    err = p.stderr.strip()
+    if "No such image" in err or "No such object" in err:
+        return f"image {image} is not available locally; run `docker pull {image}` first (PARADOX never pulls)"
+    return f"docker daemon unavailable: {err[:200]}"
+
+
+def docker_cmd(cmd, cwd, env, image):
+    """Wrap a command for a locked-down container. Only the disposable copy is mounted (at /work):
+    no network, no capabilities, read-only root, resource limits, no host env or Docker socket."""
+    host = str(Path(cwd).resolve())
+
+    def inside(s):
+        if s == sys.executable:
+            return "python"
+        if s.startswith(host):
+            return "/work" + s[len(host):].replace("\\", "/")
+        return s
+    out = ["docker", "run", "--rm", "--pull", "never", "--network", "none", "--cap-drop", "ALL",
+           "--security-opt", "no-new-privileges", "--read-only", "--tmpfs", "/tmp", "--memory", "1g",
+           "--cpus", "1", "--pids-limit", "256", "-v", f"{host}:/work", "-w", "/work"]
+    if hasattr(os, "getuid"):  # keep files in the copy owned by us so cleanup works
+        out += ["--user", f"{os.getuid()}:{os.getgid()}"]
+    for k, v in (env or {}).items():
+        if k not in HOST_ONLY_ENV:
+            out += ["-e", f"{k}={inside(v)}"]
+    return out + [image] + [inside(c) for c in cmd]
+
+
+def run(cmd, cwd, timeout=120, env=None, log_dir: Path = None, tail=3000, docker=None):
+    """Run without a shell. Returns dict; full log stored locally, only a redacted tail returned.
+    docker=<image> runs it in a container (see docker_cmd) instead of on the host."""
     cmd = parse_cmd(cmd)
+    if docker:
+        cmd = docker_cmd(cmd, cwd, env if env is not None else sandbox_env(), docker)
+        env = dict(os.environ)  # the docker client needs the normal env (DOCKER_HOST etc.); the container does not get it
     t = time.time()
     try:
         p = subprocess.run(cmd, cwd=cwd, env=env if env is not None else sandbox_env(),

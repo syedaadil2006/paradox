@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 from ..engine.core import finding, is_test, result
-from ..engine.safety import run as srun, sandbox_env
+from ..engine.safety import sandbox_env
 from ..engine.sandbox import copy_of
 
 CAP = "impact"
@@ -53,7 +53,7 @@ def run(ctx, target=None, since=None, **_):
     tests_run = "not executed (pass --execute)"
     if ctx.execute and tests:
         with copy_of(ctx.root) as d:
-            r = srun([sys.executable, "-m", "pytest", "-q", *tests], d, timeout=ctx.limits["timeout"], env=sandbox_env(), log_dir=ctx.dir / "logs")
+            r = ctx.run([sys.executable, "-m", "pytest", "-q", *tests], d, timeout=ctx.limits["timeout"], env=sandbox_env(), log_dir=ctx.dir / "logs")
         tests_run = {"passed": r["ok"], "exit": r["code"], "tail": r["tail"][-600:], "log": r["log"]}
     return result(CAP, "verified", f"Risk {score}/100: {len(direct)} direct, {len(indirect)} indirect dependents, {len(tests)} affected tests.",
                   out, targets=files, risk=score, affected_tests=tests, tests_run=tests_run,

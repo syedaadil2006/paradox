@@ -5,7 +5,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from ..engine.core import Context, result
-from ..engine.safety import run as srun, sandbox_env
+from ..engine.safety import sandbox_env
 from ..engine.sandbox import copy_of
 
 CAP = "parallel"
@@ -58,7 +58,7 @@ def run(ctx, universes=None, priority="balanced", **_):
         with materialize(ctx.root, u) as d:
             times, r = [], None
             for _ in range(reps):
-                r = srun(ctx.cmd, d, timeout=ctx.limits["timeout"], env=sandbox_env(), log_dir=ctx.dir / "logs")
+                r = ctx.run(ctx.cmd, d, timeout=ctx.limits["timeout"], env=sandbox_env(), log_dir=ctx.dir / "logs")
                 times.append(r["duration"])
             sub = Context(d, mode="eco", quiet=True)
             sub.index.refresh()
