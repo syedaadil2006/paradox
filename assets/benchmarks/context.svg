@@ -2,18 +2,18 @@
 <rect width="760" height="304" rx="14" fill="#080D18"/>
 <text x="24" y="34" fill="#F8FAFC" font-size="16" font-weight="700">Model-visible context: raw source vs PARADOX output (est. tokens)</text>
 <text x="24" y="86" fill="#F8FAFC">demo: buggy_shop</text>
-<rect x="170" y="60" width="8" height="22" rx="4" fill="#475569"/>
-<text x="186" y="76" fill="#94A3B8">raw 987</text>
-<rect x="170" y="86" width="18" height="22" rx="4" fill="#22D3EE"/>
-<text x="196" y="102" fill="#94A3B8">PARADOX 2,348</text>
+<rect x="170" y="60" width="9" height="22" rx="4" fill="#475569"/>
+<text x="187" y="76" fill="#94A3B8">raw 1,214</text>
+<rect x="170" y="86" width="20" height="22" rx="4" fill="#22D3EE"/>
+<text x="198" y="102" fill="#94A3B8">PARADOX 2,769</text>
 <text x="24" y="164" fill="#F8FAFC">clean_lib (FP check)</text>
-<rect x="170" y="138" width="2" height="22" rx="4" fill="#475569"/>
-<text x="180" y="154" fill="#94A3B8">raw 221</text>
+<rect x="170" y="138" width="3" height="22" rx="4" fill="#475569"/>
+<text x="181" y="154" fill="#94A3B8">raw 454</text>
 <rect x="170" y="164" width="2" height="22" rx="4" fill="#22D3EE"/>
-<text x="180" y="180" fill="#94A3B8">PARADOX 249</text>
+<text x="180" y="180" fill="#94A3B8">PARADOX 254</text>
 <text x="24" y="242" fill="#F8FAFC">paradox repo itself</text>
 <rect x="170" y="216" width="450" height="22" rx="4" fill="#475569"/>
-<text x="628" y="232" fill="#94A3B8">raw 57,301</text>
-<rect x="170" y="242" width="22" height="22" rx="4" fill="#22D3EE"/>
-<text x="200" y="258" fill="#94A3B8">PARADOX 2,804</text>
-<text x="24" y="292" fill="#94A3B8" font-size="11">chars/4 estimates · paradox 0.2.0 · reproduce: python benchmarks/scripts/run_benchmarks.py</text></svg>
+<text x="628" y="232" fill="#94A3B8">raw 61,790</text>
+<rect x="170" y="242" width="20" height="22" rx="4" fill="#22D3EE"/>
+<text x="198" y="258" fill="#94A3B8">PARADOX 2,794</text>
+<text x="24" y="292" fill="#94A3B8" font-size="11">chars/4 estimates · paradox 0.2.1 · reproduce: python benchmarks/scripts/run_benchmarks.py</text></svg>

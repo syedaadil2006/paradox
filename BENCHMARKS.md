@@ -19,9 +19,9 @@ Reproduce: `python benchmarks/scripts/run_benchmarks.py`. That writes [benchmark
 
 | Project | Files | Raw | PARADOX | Change | Cold | Warm | Warm cache hits | Warm re-parsed | Detection |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| PARADOX repo | 69 | 57,301 | 2,804 | −95.1% | 4.643 s | 2.246 s | 6/8 | 0 | n/a |
-| buggy_shop demo | 14 | 987 | 2,348 | +137.9% | 0.117 s | 0.078 s | 6/8 | 0 | 25/25 static, 4/4 `--execute` |
-| clean_lib | 4 | 221 | 249 | +12.7% | 0.503 s | 0.403 s | 6/8 | 0 | 0 medium+ findings |
+| PARADOX repo | 71 | 61,790 | 2,794 | −95.5% | 0.722 s | 0.309 s | 6/8 | 0 | n/a |
+| buggy_shop demo (Python + JS/TS) | 16 | 1,214 | 2,769 | +128.1% | 0.144 s | 0.088 s | 6/8 | 0 | 32/32 static, 4/4 `--execute` |
+| clean_lib (Python + TS) | 5 | 454 | 254 | −44.1% | 0.101 s | 0.063 s | 6/8 | 0 | 0 medium+ findings |
 
 Notes:
 - Security and Intent are **never cached** by design, which is why warm runs show 6/8 hits.
@@ -39,7 +39,11 @@ PARADOX was run (`full --mode deep`, static) on three well-known Python projects
 | [httpie/cli](https://github.com/httpie/cli) @ `5b604c3` | 160 | 23 |
 | **Total** | **423** | **42** |
 
-What remains is mostly defensible: swallowed exceptions, `verify=False` offered as a user option (httpie), Flask's deliberate `exec` when loading config files, and md5/sha1 used for non-security digests. Raw data is in [benchmarks/raw-results/real-repos.json](benchmarks/raw-results/real-repos.json). Reproduce with `python benchmarks/scripts/real_repos.py . <dir-with-clones>`. Detection on the planted demo stayed at 25/25 / 4/4 after the fixes.
+What remains is mostly defensible: swallowed exceptions, `verify=False` offered as a user option (httpie), Flask's deliberate `exec` when loading config files, and md5/sha1 used for non-security digests. Raw data is in [benchmarks/raw-results/real-repos.json](benchmarks/raw-results/real-repos.json). Reproduce with `python benchmarks/scripts/real_repos.py . <dir-with-clones>`. Detection on the planted demo stayed at 25/25 / 4/4 after the fixes (the demo has since grown to 32 static defects with the TypeScript files; all 32 are found).
+
+## JS/TS on popular real repos
+
+With the optional Tree-sitter packages, RealityCheck was run on three JS/TS projects (369 JS/TS files in total): [expressjs/express](https://github.com/expressjs/express) @ `43fca52`, [sindresorhus/ky](https://github.com/sindresorhus/ky) @ `3541888` and [shadcn-ui/taxonomy](https://github.com/shadcn-ui/taxonomy) @ `298a885`. It produced **1 medium** finding (an empty `catch {}` in ky, which really does swallow errors) and 6 low. The same run exposed two graph gaps, both now fixed: ESM `./x.js` imports pointing at `./x.ts`, and `tsconfig` path aliases (`@/…`). Dependency edges went from 0 to 166 (ky) and from 1 to 259 (taxonomy).
 
 ## What is NOT measured (yet)
 
@@ -47,4 +51,4 @@ What remains is mostly defensible: swallowed exceptions, `verify=False` offered 
 - Large real-world repositories, and languages other than Python/JS.
 - Precision on code written by other people. The demo's defects were planted by the author, so recall there is an upper bound, not a field result.
 
-**Takeaway:** PARADOX shrinks model-visible context dramatically on real-sized code (−95.1% here). On toy projects it doesn't, and the detection numbers come from a small demo.
+**Takeaway:** PARADOX shrinks model-visible context dramatically on real-sized code (−95.5% here). On toy projects it doesn't, and the detection numbers come from a small demo.

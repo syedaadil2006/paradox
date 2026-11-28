@@ -7,9 +7,9 @@ Every claim below was checked in this repository on the date shown. ✅ = verifi
 |---|---|---|
 | 16 capabilities implemented (no placeholders) | ✅ | `paradox/modules/*.py`. Each one has a test in `tests/test_paradox.py` |
 | Automated tests | ✅ | 37 tests; CI green on Windows, macOS and Linux × Python 3.11/3.13; the Docker e2e test runs on Linux CI |
-| Detection on the planted demo | ✅ | 25/25 static, 4/4 `--execute` (BENCHMARKS.md) |
+| Detection on the planted demo | ✅ | 32/32 static (Python + TS), 4/4 `--execute` (BENCHMARKS.md) |
 | False positives on clean code | ✅ | 0 findings of medium severity or higher on `examples/clean_lib` |
-| TokenZero reduces model-visible context | ⚠️ | −95.1% (estimated) on a 57k-token repo; **larger** than the source on tiny projects; host tokens not measured |
+| TokenZero reduces model-visible context | ⚠️ | −95.5% (estimated) on a 61k-token repo; **larger** than the source on tiny projects; host tokens not measured |
 | Reports contain only real results | ✅ | `engine/report.py` renders stored results, shows "Not Executed" for capabilities that didn't run, and computes no aggregate score |
 | Hardcoded or dummy results in PARADOX itself | ✅ none | RealityCheck self-scan: 0 findings (`paradox full --project .`) |
 | Security self-scan | ✅ | 0 security findings; rule definitions are suppressed with documented reasons |
@@ -28,7 +28,7 @@ Every claim below was checked in this repository on the date shown. ✅ = verifi
 ## Gaps that matter for a launch (be upfront about them)
 1. There is no host-model token benchmark yet. Ask early users to submit one (issue template is ready).
 2. RealityCheck runtime mode covers GET routes and button clicks only (no form or API-response checks yet).
-3. JS/TS analysis is regex-based. Only Python gets full AST depth.
+3. JS/TS get full AST depth for RealityCheck and the dependency graph only (with the optional Tree-sitter packages); the other capabilities are still Python-first.
 4. The project is 0.1 alpha, maintained by a single author.
 
 ## Requires your action (not done automatically)

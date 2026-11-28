@@ -6,7 +6,9 @@ import json
 import re
 from pathlib import Path
 
-LANGS = {".py": "python", ".js": "javascript", ".jsx": "javascript", ".mjs": "javascript",
+from . import jsast
+
+LANGS = {".py": "python", ".js": "javascript", ".jsx": "javascript", ".mjs": "javascript", ".cjs": "javascript",
          ".ts": "typescript", ".tsx": "typescript", ".java": "java", ".go": "go", ".rs": "rust",
          ".php": "php", ".cs": "csharp", ".c": "c", ".h": "c", ".cpp": "cpp", ".hpp": "cpp"}
 TEXT_EXT = {".json", ".toml", ".yaml", ".yml", ".txt", ".md", ".cfg", ".ini", ".sql", ".html", ".env.example"}
@@ -91,7 +93,9 @@ class Index:
                 if lang == "python":
                     syms, imps = parse_python(src)
                 elif lang in ("javascript", "typescript"):
-                    syms, imps = parse_js(src)
+                    # shortcut: files indexed before tree-sitter was installed keep regex symbols until they change
+                    tree = jsast.parse(src, p.suffix.lower())
+                    syms, imps = jsast.symbols_imports(tree) if tree else parse_js(src)
             except SyntaxError as e:
                 err = f"SyntaxError line {e.lineno}: {e.msg}"
             self.store.db.execute("insert or replace into files values(?,?,?,?,?,?,?)",

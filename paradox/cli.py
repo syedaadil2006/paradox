@@ -66,7 +66,7 @@ def save_last(ctx, res):
 def doctor():
     tools = {t: bool(shutil.which(t)) for t in ("git", "docker", "bandit", "semgrep", "gitleaks", "node")}
     py = {}
-    for m in ("pytest", "hypothesis", "playwright"):
+    for m in ("pytest", "hypothesis", "playwright", "tree_sitter_typescript"):
         try:
             __import__(m)
             py[m] = True
@@ -82,6 +82,8 @@ def doctor():
     d = docker_ready(DEFAULT_IMAGE) if tools["docker"] else "docker is not installed"
     if d:
         limits.append(f"--docker unavailable ({d}); without it, disposable copies are NOT a security sandbox")
+    if not py["tree_sitter_typescript"]:
+        limits.append("JS/TS analysis uses regex rules (pip install tree-sitter tree-sitter-javascript tree-sitter-typescript for full AST checks)")
     if not py["playwright"]:
         limits.append("reality --url clicks no buttons (Playwright not installed); HTTP route checks still run")
     return {"paradox": VERSION, "python": sys.version.split()[0], "tools": tools, "python_packages": py, "limitations": limits}

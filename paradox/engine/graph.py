@@ -1,12 +1,14 @@
 """File-level dependency graph shared by all capabilities (no external graph library needed)."""
 import posixpath
+import re
 from collections import deque
 
 JS_EXT = ["", ".js", ".ts", ".tsx", ".jsx", ".mjs", "/index.js", "/index.ts", "/index.tsx"]
 
 
 class Graph:
-    def __init__(self, rows):
+    def __init__(self, rows, aliases=None):
+        self.aliases = aliases or {}  # tsconfig/jsconfig paths: {'@/': 'src/'}
         self.files = {r["path"] for r in rows}
         markers = ("pyproject.toml", "setup.py", "setup.cfg", "package.json", "requirements.txt")
         # Nested projects (monorepos, samples): imports resolve against their own root too.
@@ -52,11 +54,19 @@ class Graph:
                 if found:
                     return list(dict.fromkeys(found))
             return []
-        if row["lang"] in ("javascript", "typescript") and mod.startswith("."):
-            base = posixpath.normpath(posixpath.join(posixpath.dirname(path), mod))
-            for e in JS_EXT:
-                if base + e in self.files:
-                    return [base + e]
+        if row["lang"] in ("javascript", "typescript"):
+            if mod.startswith("."):
+                base = posixpath.normpath(posixpath.join(posixpath.dirname(path), mod))
+            else:
+                pre = next((p for p in self.aliases if mod.startswith(p)), None)
+                if pre is None:
+                    return []
+                base = posixpath.normpath(self.aliases[pre] + mod[len(pre):])
+            stem = re.sub(r"\.(c|m)?js$", "", base)  # ESM style: './x.js' may be the compiled name of './x.ts'
+            for b in dict.fromkeys((base, stem)):
+                for e in JS_EXT:
+                    if b + e in self.files:
+                        return [b + e]
         return []
 
     def _bfs(self, start, adj, transitive):

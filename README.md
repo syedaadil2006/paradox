@@ -79,9 +79,9 @@ Deterministic code does the work. The model only gets questions code can't settl
 
 | Project | Raw source | PARADOX output | Context change | Cold / warm run | Detection |
 |---|---:|---:|---:|---:|---|
-| PARADOX repo (69 files) | ~57,301 tok | ~2,804 tok | **−95.1%** | 4.643 s / 2.246 s | n/a |
-| Demo `buggy_shop` (14 files) | ~987 tok | ~2,348 tok | **+138%** (bigger) | 0.117 s / 0.078 s | **25/25** planted defects (static), **4/4** (with `--execute`) |
-| Clean library (FP check) | ~221 tok | ~249 tok | +13% | 0.503 s / 0.403 s | **0** medium-or-higher findings |
+| PARADOX repo (71 files) | ~61,790 tok | ~2,794 tok | **−95.5%** | 0.722 s / 0.309 s | n/a |
+| Demo `buggy_shop`, Python + TS (16 files) | ~1,214 tok | ~2,769 tok | **+128%** (bigger) | 0.144 s / 0.088 s | **32/32** planted defects (static), **4/4** (with `--execute`) |
+| Clean library, Python + TS (FP check) | ~454 tok | ~254 tok | −44.1% | 0.101 s / 0.063 s | **0** medium-or-higher findings |
 
 **Real repos:** on requests, Flask and httpie, medium-or-higher findings went from 423 to 42 after a false-positive review ([details](BENCHMARKS.md#false-positives-on-popular-real-repos)).
 
@@ -139,7 +139,7 @@ Status legend: ✅ works and is tested on the demo; ⚙️ needs `--execute` (ru
 | 15 | AI Mistake Memory | `memory add/check/export-tests` | ✅ | SQLite memory, dedupe, export to pytest regression tests |
 | 16 | **TokenZero** | `tokens`, `context`, `benchmark` | ✅ | index, cache, compression, accounting |
 
-Language depth: **Python** gets full analysis. **JS/TS** get regex rules plus import graphs. Other languages get hashing and generic rules only. Per-capability details are in [references/capabilities.md](references/capabilities.md).
+Language depth: **Python** gets full AST analysis. **JS/TS** get full AST analysis (stub and not-implemented functions, empty and log-only handlers, fake success messages, hardcoded API responses, swallowed `catch`/`.catch`, assertion-less tests, ESM and `tsconfig`-alias import graphs) when the optional Tree-sitter packages are installed (`pip install tree-sitter tree-sitter-javascript tree-sitter-typescript`); otherwise regex rules. Other languages get hashing and generic rules only.
 
 ## How it works
 
@@ -210,7 +210,7 @@ PARADOX doesn't replace these tools. What it adds is **one local engine and one 
 ## Roadmap
 
 ✅ Done: the 16 capabilities, the shared engine, Docker isolation, multi-agent installers, CI on 3 OSes, a ground-truth benchmark.
-Next ([ROADMAP.md](ROADMAP.md)): host-token benchmarks with real agents, runtime HTTP/browser checks for RealityCheck, Tree-sitter for JS/TS, `paradox.yaml` config, more language adapters.
+Next ([ROADMAP.md](ROADMAP.md)): host-token benchmarks with real agents, form/API checks for RealityCheck runtime mode, Tree-sitter for JS/TS, `paradox.yaml` config, more language adapters.
 
 ## Community
 

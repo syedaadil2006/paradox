@@ -2,10 +2,12 @@
 import ast
 import re
 
+from ..engine import jsast
 from ..engine.core import body_without_doc, call_name, finding, is_test, result, route_of, suppressed
 
 CAP = "reality"
 CRITICAL_NAMES = re.compile(r"pay|charge|refund|auth|login|verify|validate|permission|send|save|delete|upload|transfer", re.I)
+JS_EXT = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs")
 CHECK_CALL = re.compile(r"assert|raises|warns|fail|check|expect|verify|validate", re.I)
 IDIOMATIC_EXC = {"ImportError", "ModuleNotFoundError", "StopIteration", "StopAsyncIteration", "KeyboardInterrupt", "GeneratorExit"}
 TODO = re.compile(r"(#|//|/\*)\s*(TODO|FIXME|XXX|HACK)\b[:\s]*(.*)")
@@ -76,14 +78,22 @@ def run(ctx, url=None, **_):
                     out.append(finding(CAP, "medium", "Exception silently swallowed", rel, h.lineno,
                                        ast.get_source_segment(src, h).splitlines()[0], "verified", "Log, re-raise, or handle explicitly"))
             cls.setdefault(key, "not verified")
-    for rel, src in ctx.text_files():
-        if is_test(rel):
+    for rel, src in ctx.text_files(JS_EXT + (".py", ".php", ".java", ".go", ".rb", ".cs")):
+        test = is_test(rel)
+        if rel.endswith(JS_EXT) and jsast.available():  # real AST, incl. test files (assertion-less tests)
+            tree = jsast.parse(src, "." + rel.rsplit(".", 1)[-1])
+            lines = src.splitlines()
+            for sev, title, ln, ev, c, status in jsast.reality(tree, test):
+                if not suppressed(lines[ln - 1]):
+                    cls[f"{rel}:{ln}"] = c
+                    out.append(finding(CAP, sev, title, rel, ln, ev, status, "Wire to a real implementation"))
+        if test:
             continue
         for i, line in enumerate(src.splitlines(), 1):
             m = TODO.search(line)
             if m:
                 out.append(finding(CAP, "low", f"{m.group(2)} marker: incomplete work", rel, i, line.strip()[:200], "verified", "Resolve or track"))
-        if rel.endswith((".js", ".jsx", ".ts", ".tsx", ".mjs")):
+        if rel.endswith(JS_EXT) and not jsast.available():  # regex fallback
             for rx, sev, title, c in JS_RULES:
                 for m in rx.finditer(src):
                     ln = src.count("\n", 0, m.start()) + 1

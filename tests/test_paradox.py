@@ -389,3 +389,43 @@ def test_runtime_buttons_in_browser(live_app):
     assert bv["Export CSV"] == "non-functional" and bv["Save"].startswith("reacts")
     assert bv["Delete account"] == "skipped (risky action)"
     assert "Button 'Export CSV' does nothing when clicked" in titles(r)
+
+
+# ---------- JS/TS via tree-sitter ----------
+from paradox.engine import jsast  # noqa: E402
+
+needs_ts = pytest.mark.skipif(not jsast.available(), reason="optional tree-sitter packages not installed")
+
+
+@needs_ts
+def test_js_ast_reality_finds_planted_ts_defects(shop):
+    t = titles(run(shop, "reality"))
+    for want in ("API responds with hardcoded data", "throws not implemented", ".catch with empty handler",
+                 "Handler only logs", "Shows success without doing anything", "no expect/assert", "Empty UI event handler"):
+        assert want in t, want
+
+
+@needs_ts
+def test_js_ast_graph_and_symbols(shop):
+    ctx = Context(shop)
+    ctx.index.refresh()
+    assert "web/orders.test.ts" in ctx.graph.dependents(["web/orders.ts"])  # TS import resolved
+    names = {s["name"] for r in ctx.index.rows("typescript") for s in r["symbols"]}
+    assert {"refundOrder", "syncInventory", "getRevenueSummary"} <= names
+
+
+def test_js_regex_fallback_without_tree_sitter(shop, monkeypatch):
+    monkeypatch.setattr(jsast, "_LANGS", {})
+    t = titles(run(shop, "reality", fresh=True))
+    assert "Empty UI event handler" in t and "API responds with hardcoded data" not in t
+
+
+def test_ts_esm_and_tsconfig_alias_imports(tmp_path):
+    (tmp_path / "src" / "lib").mkdir(parents=True)
+    (tmp_path / "tsconfig.json").write_text('{\n  // JSONC comment\n  "compilerOptions": {"baseUrl": ".", "paths": {"@/*": ["src/*"]},},\n}\n')
+    (tmp_path / "src" / "lib" / "util.ts").write_text("export const x = 1;\n")
+    (tmp_path / "src" / "a.ts").write_text('import { x } from "./lib/util.js";\n')       # ESM .js -> .ts
+    (tmp_path / "src" / "b.tsx").write_text('import { x } from "@/lib/util";\n')          # tsconfig alias
+    ctx = Context(tmp_path)
+    ctx.index.refresh()
+    assert {"src/a.ts", "src/b.tsx"} <= set(ctx.graph.dependents(["src/lib/util.ts"]))

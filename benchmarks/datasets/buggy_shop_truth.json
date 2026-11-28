@@ -1,36 +1,187 @@
 {
-  "_doc": "Note: intent R2 (CSV export) is NOT listed: its regex matches the Export CSV button text in static/dashboard.js, whose handler is empty (RealityCheck flags it). Known limitation of pattern-based intent checks. Defects intentionally planted in examples/buggy_shop. A finding matches when capability, file and title substring all match. 'execute' entries need --execute.",
-  "static": [
-    ["reality", "shop/payments.py", "Stub function"],
-    ["reality", "shop/app.py", "Stub function"],
-    ["reality", "shop/auth.py", "hardcoded"],
-    ["reality", "shop/reports.py", "hardcoded"],
-    ["reality", "shop/app.py", "swallowed"],
-    ["reality", "tests/test_reports.py", "no assertion"],
-    ["reality", "shop/discounts.py", "TODO"],
-    ["reality", "static/dashboard.js", "Empty UI event handler"],
-    ["reality", "static/dashboard.js", "swallowed"],
-    ["security", "shop/auth.py", "Hardcoded credential"],
-    ["security", "shop/auth.py", "Weak hash"],
-    ["security", "shop/discounts.py", "SQL injection"],
-    ["security", "shop/app.py", "authorization"],
-    ["collision", "shop/subscriptions.py", "/apply"],
-    ["collision", "shop/discounts.py", "'orders'"],
-    ["collision", "shop/payments.py", "PAYMENT_URL"],
-    ["assumptions", "shop/payments.py", "only once"],
-    ["assumptions", "shop/payments.py", "Network"],
-    ["assumptions", "shop/reports.py", "correctly formatted"],
-    ["future", "shop/reports.py", "Nested loops"],
-    ["future", "shop/payments.py", "float"],
-    ["intent", "shop/payments.py", "violated"],
-    ["recover", "shop/payments.py", "PAYMENT_URL"],
-    ["recover", "README.md", "settings.py"],
-    ["extinction", "requirements.txt", "stripe"]
+ "_doc": "Note: intent R2 (CSV export) is NOT listed: its regex matches the Export CSV button text in static/dashboard.js, whose handler is empty (RealityCheck flags it). Known limitation of pattern-based intent checks. Defects intentionally planted in examples/buggy_shop. A finding matches when capability, file and title substring all match. 'execute' entries need --execute. JS/TS truth entries assume the optional tree-sitter packages are installed (CI installs them).",
+ "static": [
+  [
+   "reality",
+   "shop/payments.py",
+   "Stub function"
   ],
-  "execute": [
-    ["future", "shop/reports.py", "ZeroDivisionError"],
-    ["future", "shop/reports.py", "first_word() raises IndexError"],
-    ["afterlife", "shop/auth.py", "fails to import"],
-    ["afterlife", "shop/app.py", "fails to import"]
+  [
+   "reality",
+   "shop/app.py",
+   "Stub function"
+  ],
+  [
+   "reality",
+   "shop/auth.py",
+   "hardcoded"
+  ],
+  [
+   "reality",
+   "shop/reports.py",
+   "hardcoded"
+  ],
+  [
+   "reality",
+   "shop/app.py",
+   "swallowed"
+  ],
+  [
+   "reality",
+   "tests/test_reports.py",
+   "no assertion"
+  ],
+  [
+   "reality",
+   "shop/discounts.py",
+   "TODO"
+  ],
+  [
+   "reality",
+   "static/dashboard.js",
+   "Empty UI event handler"
+  ],
+  [
+   "reality",
+   "static/dashboard.js",
+   "swallowed"
+  ],
+  [
+   "security",
+   "shop/auth.py",
+   "Hardcoded credential"
+  ],
+  [
+   "security",
+   "shop/auth.py",
+   "Weak hash"
+  ],
+  [
+   "security",
+   "shop/discounts.py",
+   "SQL injection"
+  ],
+  [
+   "security",
+   "shop/app.py",
+   "authorization"
+  ],
+  [
+   "collision",
+   "shop/subscriptions.py",
+   "/apply"
+  ],
+  [
+   "collision",
+   "shop/discounts.py",
+   "'orders'"
+  ],
+  [
+   "collision",
+   "shop/payments.py",
+   "PAYMENT_URL"
+  ],
+  [
+   "assumptions",
+   "shop/payments.py",
+   "only once"
+  ],
+  [
+   "assumptions",
+   "shop/payments.py",
+   "Network"
+  ],
+  [
+   "assumptions",
+   "shop/reports.py",
+   "correctly formatted"
+  ],
+  [
+   "future",
+   "shop/reports.py",
+   "Nested loops"
+  ],
+  [
+   "future",
+   "shop/payments.py",
+   "float"
+  ],
+  [
+   "intent",
+   "shop/payments.py",
+   "violated"
+  ],
+  [
+   "recover",
+   "shop/payments.py",
+   "PAYMENT_URL"
+  ],
+  [
+   "recover",
+   "README.md",
+   "settings.py"
+  ],
+  [
+   "extinction",
+   "requirements.txt",
+   "stripe"
+  ],
+  [
+   "reality",
+   "web/orders.ts",
+   "API responds with hardcoded data"
+  ],
+  [
+   "reality",
+   "web/orders.ts",
+   "throws not implemented"
+  ],
+  [
+   "reality",
+   "web/orders.ts",
+   ".catch with empty handler"
+  ],
+  [
+   "reality",
+   "web/orders.ts",
+   "Handler only logs"
+  ],
+  [
+   "reality",
+   "web/orders.ts",
+   "Shows success without doing anything"
+  ],
+  [
+   "reality",
+   "web/orders.ts",
+   "Returns a hardcoded value"
+  ],
+  [
+   "reality",
+   "web/orders.test.ts",
+   "no expect/assert"
   ]
+ ],
+ "execute": [
+  [
+   "future",
+   "shop/reports.py",
+   "ZeroDivisionError"
+  ],
+  [
+   "future",
+   "shop/reports.py",
+   "first_word() raises IndexError"
+  ],
+  [
+   "afterlife",
+   "shop/auth.py",
+   "fails to import"
+  ],
+  [
+   "afterlife",
+   "shop/app.py",
+   "fails to import"
+  ]
+ ]
 }

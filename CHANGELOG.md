@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- **JS/TS via Tree-sitter (optional: `pip install tree-sitter tree-sitter-javascript tree-sitter-typescript`, or the `js` extra).** RealityCheck now uses real ASTs for `.js/.jsx/.ts/.tsx/.mjs/.cjs`: empty and log-only handlers, "success" messages with no real work, `throw new Error('Not implemented')` stubs, hardcoded `res.json({...})` responses and stat getters, empty `catch {}` and `.catch(() => {})`, and `test()`/`it()` without `expect`/`assert`. The index uses Tree-sitter symbols and imports. Without the packages, the regex rules still run and `doctor` says so.
+- Dependency graph resolves ESM `./x.js` imports to `./x.ts`, and `tsconfig`/`jsconfig` path aliases (`@/…`).
+- Demo gained a TypeScript module with 7 planted defects (now 32/32 static) and the clean library a TypeScript file (still 0 medium+ findings). On express, ky and taxonomy (369 JS/TS files): 1 medium finding.
+
 ## 0.2.1 (2026-11-28)
 - **Fewer false positives on real projects:** medium+ findings on requests, Flask and httpie dropped from 423 to 42 after a hand review. Optional/`TYPE_CHECKING` imports, `src/` layouts, setup.cfg/extras/dependency-group manifests, abstract methods, docstring examples, idiomatic `except ImportError`, separate example apps and SQL-like English are now handled. Lower severity for growth predictions, library fallbacks and test-only imports. No planted defect was lost (25/25, 4/4).
 - Parsing third-party code no longer prints `SyntaxWarning`s that broke `--json` output.

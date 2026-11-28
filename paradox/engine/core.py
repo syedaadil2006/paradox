@@ -3,6 +3,7 @@ import ast
 import hashlib
 import json
 import platform
+import posixpath
 import re
 import time
 from pathlib import Path
@@ -100,6 +101,30 @@ def route_of(fn):
     return None
 
 
+def js_aliases(ctx):
+    """`compilerOptions.paths` from tsconfig/jsconfig files (JSON with comments), e.g. {'@/': 'src/'}."""
+    out = {}
+    for rel in ctx.files():
+        if rel.rsplit("/", 1)[-1] not in ("tsconfig.json", "jsconfig.json"):
+            continue
+        txt = ctx.read(rel)
+        try:
+            cfg = json.loads(txt)
+        except ValueError:  # JSONC: drop whole-line // comments and trailing commas (string-safe enough for configs)
+            try:
+                cfg = json.loads(re.sub(r",(\s*[}\]])", r"\1", re.sub(r"(?m)^\s*//.*$", "", txt)))
+            except ValueError:  # paradox: ignore (unparseable config: no aliases)
+                continue
+        opts = cfg.get("compilerOptions", {}) if isinstance(cfg, dict) else {}
+        root = rel.rsplit("/", 1)[0] + "/" if "/" in rel else ""
+        base = root + opts.get("baseUrl", ".") + "/"
+        for k, v in (opts.get("paths") or {}).items():
+            if k.endswith("*") and v and v[0].endswith("*"):
+                target = posixpath.normpath(base + v[0][:-1])
+                out[k[:-1]] = "" if target == "." else target + "/"
+    return out
+
+
 class Context:
     def __init__(self, root, mode="eco", budget=None, execute=False, no_ai=False, cmd=None, quiet=False, docker=None):
         self.root = Path(root).resolve()
@@ -118,7 +143,7 @@ class Context:
     @property
     def graph(self):
         if self._graph is None:
-            self._graph = Graph(self.index.rows())
+            self._graph = Graph(self.index.rows(), js_aliases(self))
         return self._graph
 
     def run(self, cmd, cwd, **kw):

@@ -5,7 +5,7 @@ Thanks for helping! You don't need to understand the whole engine to contribute.
 ## Setup (about 1 minute)
 ```sh
 git clone https://github.com/syedaadil2006/paradox && cd paradox
-python -m pip install pytest
+python -m pip install -e ".[dev]"   # pytest + optional tree-sitter JS/TS parsers
 python -m pytest tests -q
 ```
 There are no other dependencies: the core is standard-library Python 3.11+.
