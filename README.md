@@ -151,7 +151,7 @@ All 16 capabilities share one engine: an index, a dependency graph, a SQLite sto
 | Agent | Install location | Tested here |
 |---|---|---|
 | Claude Code | `~/.claude/skills/paradox` (installer default) | ✅ installed; listed as an available skill |
-| OpenAI Codex | `~/.codex/skills/paradox` (installer default) | files installed; not run inside Codex |
+| OpenAI Codex | `~/.codex/skills/paradox` (installer default) | ✅ Codex CLI 0.172.0 discovered the skill unprompted and ran `scripts/paradox.py reality` (2026-11-28) |
 | Cursor | reads `~/.claude/skills` and `~/.codex/skills`, or `.cursor/skills/paradox` ([docs](https://cursor.com/docs/skills)) | not run inside Cursor |
 | Other Agent Skills agents | `~/.agents/skills/paradox` (`install.sh agents`) | not tested |
 | Standalone CLI | `python scripts/paradox.py …`, or `pip install git+https://github.com/syedaadil2006/paradox` → `paradox` | ✅ CI on Windows, macOS, Linux |

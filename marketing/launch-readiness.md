@@ -20,7 +20,8 @@ Every claim below was checked in this repository on the date shown. ✅ = verifi
 | Fresh clone → first analysis | ✅ | 3.2 s measured (`git clone --depth 1` + `full` on the demo) |
 | Installers (sh, ps1), overwrite guard, uninstall | ✅ | tested with a fake HOME and on the author's machine |
 | Claude Code | ✅ | installed; shown in Claude Code's skill list |
-| Codex / Cursor loading | ⚠️ | files land in the documented folders; not run inside those apps |
+| Codex loading | ✅ | Codex CLI 0.172.0 found and used the skill (`codex exec`, 12,967 tokens for the task) |
+| Cursor loading | ⚠️ | not yet run inside Cursor |
 | `npx skills add syedaadil2006/paradox` | ❌ not tested | should work given the layout; test before advertising it as "one command" |
 | `pip install git+…` | ⚠️ | the editable install works; the non-editable install from git was not run |
 
