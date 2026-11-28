@@ -1,1 +1,1 @@
-38 passed, 2 skipped in 54.17s
+38 passed, 2 skipped in 53.84s
