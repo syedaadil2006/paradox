@@ -1,0 +1,19 @@
+name: Feature request
+description: A new rule, a capability improvement, or support for a language/framework
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: Problem
+      description: What are you trying to catch or do?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Example
+      description: Code that should (or should not) be flagged
+  - type: checkboxes
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd like to implement this myself (see CONTRIBUTING.md)

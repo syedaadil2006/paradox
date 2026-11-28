@@ -1,0 +1,14 @@
+name: Agent integration request
+description: Support or verify PARADOX in another AI coding agent
+labels: [integration]
+body:
+  - type: input
+    attributes:
+      label: Agent
+      description: Name + version
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Skill location / docs
+      description: A link to the official docs on where this agent loads skills from

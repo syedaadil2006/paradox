@@ -1,0 +1,22 @@
+name: Benchmark submission
+description: Share a reproducible PARADOX benchmark (local, or with vs without an agent)
+labels: [benchmark]
+body:
+  - type: input
+    attributes:
+      label: Project
+      description: Public repo URL + commit
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Environment
+      description: "OS, Python version, PARADOX version, and the agent + model if one was used"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Results
+      description: "Paste benchmarks/raw-results/latest.json or the agent comparison table. Say which numbers were measured and which were estimated."
+    validations:
+      required: true

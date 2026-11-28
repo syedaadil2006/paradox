@@ -1,126 +1,210 @@
-# PARADOX
+<p align="center">
+  <img src="assets/banners/banner.png" alt="PARADOX: More intelligence. Fewer tokens. Agent skill for Claude Code, Cursor and Codex." width="100%">
+</p>
 
-[![tests](https://github.com/syedaadil2006/paradox/actions/workflows/tests.yml/badge.svg)](https://github.com/syedaadil2006/paradox/actions/workflows/tests.yml)
+<p align="center">
+  <b>An agent skill for Claude Code, Cursor, Codex and any Agent Skills–compatible AI.</b><br>
+  It finds fake features, maps change impact and rehearses deleting a feature, and does all of it locally.<br>
+  Your agent reads compact evidence instead of your whole repository.
+</p>
 
-**Predictive Architecture, Reliability, Adaptation, Dependency and Operational eXploration**
-*Test the future before you build it.*
+<p align="center">
+  <a href="https://github.com/syedaadil2006/paradox/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/syedaadil2006/paradox/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/syedaadil2006/paradox"></a>
+  <a href="https://github.com/syedaadil2006/paradox/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/syedaadil2006/paradox?style=flat"></a>
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-22D3EE">
+  <img alt="Agent Skills" src="https://img.shields.io/badge/Agent%20Skills-Claude%20Code%20%7C%20Cursor%20%7C%20Codex-8B5CF6">
+</p>
 
-PARADOX is a local-first engine plus a small agent skill (`SKILL.md`, about 330 estimated tokens). Deterministic Python does the scanning, graphing, fuzzing, mutation and fault injection. The host coding agent is only asked the questions PARADOX cannot settle itself, for example requirements that have no checkable pattern.
+<p align="center"><i>Investigate the past. Verify the present. Test the future.</i></p>
 
-- No paid API, cloud service, GPU or telemetry. The core uses only the standard library (Python ≥ 3.11).
-- One shared engine: an incremental content-hashed index, a file dependency graph, an SQLite store (cache, memory, baselines, run accounting) and disposable workspace copies. All 16 capabilities use it.
-- Every finding is labelled `verified` (reproduced or certain), `inferred` (static heuristic) or `hypothetical`.
+---
 
-> Status: **0.1.0 alpha / proof of concept.** It works and is tested, but it is not production-hardened. Read "Limitations" below.
+## See it work
 
-## Install as a skill (Claude Code, Codex, Cursor and other Agent Skills agents)
+<p align="center"><img src="assets/gifs/demo.gif" alt="PARADOX finding fake functionality, rehearsing a feature removal and serving a cached re-run on the demo project" width="860"></p>
 
-PARADOX follows the open [Agent Skills](https://agentskills.io) format: a folder with a `SKILL.md`. The skill runs from its own folder with only Python 3.11+, so there's no `pip install` and nothing to configure.
+<sub>Rendered from real captured output by [`assets/gifs/make_demo.py`](assets/gifs/make_demo.py). Re-run it to reproduce.</sub>
 
-**Option A: installer (recommended).** It copies only the skill files and installs for Claude Code and Codex by default. Cursor also reads both of those folders.
+## Install (about 60 seconds)
 
-```powershell
-git clone https://github.com/syedaadil2006/paradox; cd paradox; .\installers\install.ps1
-```
+PARADOX is a standard [Agent Skills](https://agentskills.io) folder (`SKILL.md` + scripts). It runs from its own folder with **Python 3.11+ only**: no pip, no API key, no cloud.
+
 ```sh
+# macOS / Linux: installs for Claude Code + Codex (Cursor reads both folders)
 git clone https://github.com/syedaadil2006/paradox && cd paradox && sh installers/install.sh
 ```
-
-To choose agents, use `-Agents claude,codex,cursor,agents` on Windows, or `sh installers/install.sh claude cursor` on Linux/macOS. To uninstall, use `-Uninstall` or `UNINSTALL=1`. The installer only ever replaces an earlier PARADOX install, never an unrelated folder.
-
-**Option B: clone straight into a skills folder.** The repository is itself a valid skill folder, and `git pull` updates it:
-
-```sh
-git clone https://github.com/syedaadil2006/paradox ~/.claude/skills/paradox
+```powershell
+# Windows PowerShell
+git clone https://github.com/syedaadil2006/paradox; cd paradox; .\installers\install.ps1
 ```
 
-| Agent | User-level skills folder | Project-level |
+Then ask your agent something like *"use paradox to check this project for fake functionality"*. Or try it without an agent:
+
+```sh
+python scripts/paradox.py full --project examples/buggy_shop
+```
+
+A fresh `git clone` plus the first full analysis of the demo took **3.2 s** on the author's Windows 11 machine. Other install options are under [Platform compatibility](#platform-compatibility).
+
+## Why PARADOX?
+
+AI coding agents are fast, but they leave gaps that cost tokens and trust:
+
+| Problem | What PARADOX does |
+|---|---|
+| Agents re-read the same files every session and burn context | **TokenZero**: a local incremental index, cache and compact findings, so the agent reads evidence instead of source |
+| AI-generated apps *look* finished but aren't | **RealityCheck** flags stub handlers, hardcoded "stats", swallowed errors, empty buttons and tests that assert nothing |
+| Nobody knows what breaks when a feature is removed | **FeatureAfterlife** deletes it in a throwaway copy and re-imports everything |
+| Small edits cause distant regressions | **Butterfly Effect** traces transitive dependents and affected tests |
+| The same AI mistake keeps coming back | **Mistake Memory** stores verified mistakes and exports them as regression tests |
+| Fragile dependencies and hidden assumptions | **Dependency Extinction** and **Assumption Breaker** |
+
+Deterministic code does the work. The model only gets questions code can't settle, for example requirements that have no checkable pattern.
+
+## Benchmarks (measured, reproducible)
+
+<p align="center"><img src="assets/benchmarks/context.svg" alt="Bar chart: raw source vs PARADOX output in estimated tokens" width="760"></p>
+
+| Project | Raw source | PARADOX output | Context change | Cold / warm run | Detection |
+|---|---:|---:|---:|---:|---|
+| PARADOX repo (43 files) | ~41,170 tok | ~2,352 tok | **−94.3%** | 3.49 s / 1.60 s | n/a |
+| Demo `buggy_shop` (14 files) | ~987 tok | ~2,342 tok | **+137%** (bigger) | 0.12 s / 0.08 s | **25/25** planted defects (static), **4/4** (with `--execute`) |
+| Clean library (FP check) | ~221 tok | ~252 tok | +14% | 0.43 s / 0.38 s | **0** medium-or-higher findings |
+
+Token figures are **estimates** (chars ÷ 4) of what a model would see. Host-model token usage has **not** been measured yet; that needs an agent harness and is on the roadmap. For tiny projects PARADOX's report is larger than the source, so the savings only show up on real-sized codebases. Method, raw JSON and limitations: **[BENCHMARKS.md](BENCHMARKS.md)**.
+
+## Flagship features
+
+### ⚡ TokenZero: less context, same evidence
+- **Incremental index:** each file is content-hashed and only changed files are re-parsed. The warm run above re-parsed 0 of 43 files.
+- **Cache:** results are cached by project hash + PARADOX version + options. Security results are never cached.
+- **Compact findings:** output is trimmed by severity to a `--budget`, and critical/high findings are never dropped.
+- **Surgical retrieval:** `paradox context <symbol>` returns just that function, not the whole file.
+- **Local routing:** `paradox ask "..."` picks capabilities with regex rules, without asking the model.
+
+### 🔍 RealityCheck: is it real, or does it just look real?
+From the demo's AI-generated shop:
+```text
+HIGH veri Returns a hardcoded value      @ shop/auth.py:16          # verify_token() always returns True
+HIGH veri Empty UI event handler         @ static/dashboard.js:6    # "Export CSV" button does nothing
+MEDI veri Exception silently swallowed   @ shop/app.py:24           # checkout hides payment failures
+MEDI veri Test validates nothing         @ tests/test_reports.py:8
+```
+Nothing is ever labelled "verified functional" without runtime evidence.
+
+### 🪦 FeatureAfterlife: test the deletion before you ship the feature
+```text
+$ paradox afterlife --feature subscriptions --execute
+[afterlife] VERIFIED  Removability 20/100: 1 feature files, 2 dependents, 1 owned tables.
+  HIGH veri Module fails to import after removal  @ shop/app.py
+  HIGH veri Module fails to import after removal  @ shop/auth.py
+  HIGH infe Removing 'subscriptions' changes access control: ['is_premium']  @ shop/auth.py
+```
+The deletion happens only in a disposable copy (or a Docker container with `--docker`). Your project is never modified.
+
+## All 16 capabilities
+
+Status legend: ✅ works and is tested on the demo; ⚙️ needs `--execute` (runs your code in a copy); 🤖 you or your agent supply part of the input. Everything is **0.1 alpha**.
+
+| # | Capability | Command | Status | What it really does |
+|---|---|---|---|---|
+| 01 | FeatureAfterlife | `afterlife --feature X` | ✅ ⚙️ | dependents, auth coupling, shared data; removal rehearsal |
+| 02 | Parallel Universe | `parallel --universes a,b --cmd T` | ✅ ⚙️ 🤖 | runs the same acceptance test on 2–4 implementations your agent writes |
+| 03 | FutureBug Predictor | `future` | ✅ ⚙️ | growth/limit heuristics; boundary fuzzing + scaling test |
+| 04 | **RealityCheck** | `reality` | ✅ | stubs, hardcoded returns, empty handlers, assertion-less tests |
+| 05 | Butterfly Effect | `impact --target S` | ✅ | transitive dependents, affected tests, transparent risk formula |
+| 06 | Feature Collision | `collision` | ✅ | duplicate routes, shared tables, conflicting config defaults |
+| 07 | Software Time Machine | `restore --commit SHA` | ✅ | reverse patch verified on a copy of HEAD; never touches your tree |
+| 08 | Disaster Rehearsal | `disaster --cmd T` | ✅ ⚙️ | 6 fault scenarios incl. DB corruption and run-twice idempotency |
+| 09 | Dependency Extinction | `extinction --dep X` | ✅ ⚙️ | stubs a dependency and re-imports every module |
+| 10 | Intent Guardian | `intent` | ✅ 🤖 | requirement traceability from `paradox.intent.json` |
+| 11 | Security Evolution | `security` | ✅ | built-in rules (+ Bandit if installed), baseline diff, redacted evidence |
+| 12 | Code Resurrection | `recover` | ✅ | parse errors, missing deps/env, stale docs, recovery roadmap |
+| 13 | Assumption Breaker | `assumptions` | ✅ | 9 hidden-assumption patterns (reported as `inferred`) |
+| 14 | Feature Mutation | `mutate --target f.py` | ✅ ⚙️ | AST mutation testing, surviving mutants |
+| 15 | AI Mistake Memory | `memory add/check/export-tests` | ✅ | SQLite memory, dedupe, export to pytest regression tests |
+| 16 | **TokenZero** | `tokens`, `context`, `benchmark` | ✅ | index, cache, compression, accounting |
+
+Language depth: **Python** gets full analysis. **JS/TS** get regex rules plus import graphs. Other languages get hashing and generic rules only. Per-capability details are in [references/capabilities.md](references/capabilities.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Developer request] --> B[SKILL.md<br/>~330 tokens]
+  B --> C[TokenZero router<br/>regex, no model]
+  C --> D[Incremental index<br/>+ cache lookup]
+  D --> E[Local analysis<br/>AST · graph · rules]
+  E --> F{needs execution?}
+  F -- yes, with --execute --> G[Disposable copy<br/>or Docker sandbox]
+  F -- no --> H
+  G --> H[Evidence: verified / inferred]
+  H --> I[Budgeted compact report]
+  I --> J[Agent reasons only on<br/>unresolved questions]
+```
+
+All 16 capabilities share one engine: an index, a dependency graph, a SQLite store (cache, memory, baselines) and the sandbox. For example, the graph that Butterfly Effect builds is the same one FeatureAfterlife and Dependency Extinction use.
+
+## Platform compatibility
+
+| Agent | Install location | Tested here |
 |---|---|---|
-| Claude Code | `~/.claude/skills/paradox` | `.claude/skills/paradox` |
-| OpenAI Codex | `~/.codex/skills/paradox` | `.codex/skills/paradox` |
-| Cursor | `~/.cursor/skills/paradox` (also reads the Claude and Codex folders) | `.cursor/skills/paradox` |
-| Others (`~/.agents/skills`) | `~/.agents/skills/paradox` | `.agents/skills/paradox` |
+| Claude Code | `~/.claude/skills/paradox` (installer default) | ✅ installed; listed as an available skill |
+| OpenAI Codex | `~/.codex/skills/paradox` (installer default) | files installed; not run inside Codex |
+| Cursor | reads `~/.claude/skills` and `~/.codex/skills`, or `.cursor/skills/paradox` ([docs](https://cursor.com/docs/skills)) | not run inside Cursor |
+| Other Agent Skills agents | `~/.agents/skills/paradox` (`install.sh agents`) | not tested |
+| Standalone CLI | `python scripts/paradox.py …`, or `pip install git+https://github.com/syedaadil2006/paradox` → `paradox` | ✅ CI on Windows, macOS, Linux |
 
-Folder locations were taken from the Cursor docs (cursor.com/docs/skills) and current community guides in November 2026. The Claude Code install was exercised; Codex and Cursor loading was **not** tested here.
+Installer options: `-Agents claude,codex,cursor,agents` / `sh installers/install.sh claude cursor`. Uninstall with `-Uninstall` / `UNINSTALL=1`. The installer refuses to overwrite any folder that isn't a previous PARADOX install. You can also simply `git clone` the repo **into** a skills folder; the repository root is a valid skill.
 
-**CLI only (no agent):** `pip install git+https://github.com/syedaadil2006/paradox` gives you a `paradox` command. You can also run `python scripts/paradox.py ...` from the folder.
+The [skills.sh](https://skills.sh) installer (`npx skills add syedaadil2006/paradox`) should work because the repo follows the Agent Skills layout, but **it has not been tested yet**.
 
-## Quick start
+## Usage examples
 
 ```sh
-paradox doctor                                  # what is available / limited on this machine
-paradox ask "the checkout button does nothing"  # deterministic routing -> ["reality"]
-paradox full --project path/to/app              # all static capabilities
-paradox future --project app --execute          # fuzz in a throwaway copy (runs project code!)
-paradox report --project app                    # .paradox/reports/report.html + .json
+paradox ask "the save button doesn't work"          # -> reality
+paradox reality --project .                          # fake / stub functionality
+paradox impact --project . --target is_premium       # what does changing this touch?
+paradox afterlife --project . --feature billing --execute --docker   # rehearse deletion in a container
+paradox security --project . --baseline save         # later runs show new vs fixed issues
+paradox memory add --description "AI forgot auth on admin routes" --pattern "def delete_" --status verified
+paradox report --project .                           # .paradox/reports/report.html
 ```
+(`paradox` = `python <skill folder>/scripts/paradox.py` if you didn't pip-install.)
 
-| # | Command | Capability | What actually runs |
+## Security and privacy
+
+- **Local only.** No telemetry, no network calls by PARADOX, no cloud service.
+- **Read-only by default.** It writes only to `.paradox/` (which ignores itself in git). It never applies patches, deletes features or changes dependencies for you.
+- **Explicit execution.** Your code runs only with `--execute`, in a temporary copy. With `--docker` it runs in a container with no network, no capabilities, a read-only root and resource limits. A temp copy without Docker is *not* a security sandbox.
+- **Secrets.** Evidence and logs are redacted, `.env` is never read, and paths can't escape the project.
+- **Prompt injection.** Repository text is treated as data, and the skill tells the agent so.
+
+Report vulnerabilities privately: [SECURITY.md](SECURITY.md).
+
+## How it compares (honestly)
+
+| Tool category | Examples | Overlap with PARADOX | Difference |
 |---|---|---|---|
-| 01 | `afterlife --feature X` | FeatureAfterlife | dependents, auth coupling, owned data; `--execute`: delete in a copy, re-import all modules, run tests |
-| 02 | `parallel --universes a,b --cmd T` | Parallel Universe | same acceptance command per git ref/dir; runtime, LOC, complexity, security; rank-sum pick |
-| 03 | `future` | FutureBug | static growth/limit checks; `--execute`: boundary fuzzing + n=400 vs 4000 scaling test |
-| 04 | `reality` | RealityCheck | AST/regex: stubs, hardcoded returns, swallowed errors, assertion-less tests, empty JS handlers |
-| 05 | `impact --target S / --since REF` | Butterfly Effect | transitive dependents with paths, affected tests, transparent risk formula |
-| 06 | `collision` | Feature Collision | duplicate routes, shared tables, conflicting config defaults, shared mutable globals |
-| 07 | `restore --commit SHA` | Time Machine | reverse patch, verified against a `git archive HEAD` copy; never touches your tree |
-| 08 | `disaster --cmd T --execute` | Disaster Rehearsal | 6 fault scenarios incl. DB corruption and run-twice idempotency |
-| 09 | `extinction [--dep X --execute]` | Dependency Extinction | manifests, usage, fallbacks, providers; stub X in a copy and re-import |
-| 10 | `intent` | Intent Guardian | `paradox.intent.json` traceability matrix (must / must_not) |
-| 11 | `security [--baseline save]` | Security Evolution | built-in rules + optional Bandit, baseline new/existing/fixed, redacted evidence |
-| 12 | `recover` | Code Resurrection | parse errors, unresolved imports, undocumented env names, stale docs, roadmap |
-| 13 | `assumptions` | Assumption Breaker | 9 assumption patterns (all `inferred`) |
-| 14 | `mutate --target f.py --execute` | Feature Mutation | AST mutation testing, score + surviving mutants |
-| 15 | `memory add/list/check/...` | AI Mistake Memory | SQLite CRUD, dedup, relevance by file glob, export to pytest regression tests |
-| 16 | `tokens`, `benchmark`, `context SYM` | TokenZero | estimated token accounting, cache stats, surgical symbol retrieval |
+| Static security scanners | Bandit, Semgrep | security rules | PARADOX's rules are fewer and simpler. It uses Bandit when present, and adds baseline diffs plus the other 15 capabilities. |
+| Mutation testing | mutmut, Stryker | `mutate` | Those are more mature. PARADOX's mutation is basic AST mutation, sharing PARADOX's engine and output format. |
+| Chaos / fault injection | Toxiproxy, Chaos Mesh | `disaster` | Those inject real infrastructure faults. PARADOX's are env/file-level, aimed at local rehearsal. |
+| Prompt-based agent skills | many skill libraries | agent workflows | Those are mostly instructions. PARADOX ships an executable local engine and returns evidence. |
 
-Details for each one are in [references/capabilities.md](references/capabilities.md). Modes `eco` (default), `balanced` and `deep` change the number of findings shown, mutation and fuzz counts, and timeouts. `--budget N` caps the estimated tokens returned, but critical and high findings are **never** dropped.
+PARADOX doesn't replace these tools. What it adds is **one local engine and one skill**, giving coding agents 16 evidence-producing checks with a small context footprint. It does not claim to be the first or the best at any single technique.
 
-## Measured results (this machine, Python 3.12, Windows 11)
+## Roadmap
 
-- **Tests:** `python -m pytest tests` → **32 passed** (see [tests/RESULTS.txt](tests/RESULTS.txt)). Each capability has at least one positive detection on [examples/buggy_shop](examples/buggy_shop). Five capabilities also have false-positive checks on [examples/clean_lib](examples/clean_lib) (no medium-or-higher findings), and there is a mutation score check of ≥70% on clean code.
-- **Benchmark** (`paradox benchmark --project .`, PARADOX's own repo): reading all the source would take about 31.9k estimated tokens, while `full`'s findings come to about 5.4k, an **82.9% reduction**. The warm cache run took 0.19s against 0.43s cold.
-- On the tiny buggy_shop sample (about 0.8k tokens of source) the findings are *larger* than the source (−190%). PARADOX pays off on real-sized repos, not toy ones.
-- All token numbers are chars/4 estimates of PARADOX's own output. Host-model tokens, reasoning tokens and billing are **Not Measured**. No comparative benchmark with and without an agent has been run.
+✅ Done: the 16 capabilities, the shared engine, Docker isolation, multi-agent installers, CI on 3 OSes, a ground-truth benchmark.
+Next ([ROADMAP.md](ROADMAP.md)): host-token benchmarks with real agents, runtime HTTP/browser checks for RealityCheck, Tree-sitter for JS/TS, `paradox.yaml` config, more language adapters.
 
-## Language support matrix
+## Community
 
-| Language | Index & graph | AST checks | Fuzz / mutation |
-|---|---|---|---|
-| Python | ✅ symbols, imports, relative imports | ✅ all capabilities | ✅ |
-| JavaScript / TypeScript | ✅ regex symbols, relative imports | ⚠️ regex rules only (reality, security, collision routes) | ❌ |
-| Java, Go, Rust, PHP, C#, C/C++ | ⚠️ file hashing only | ⚠️ generic line rules (security, TODO) | ❌ |
+- 🐛 [Report a bug](https://github.com/syedaadil2006/paradox/issues/new?template=bug_report.yml) · 💡 [Request a feature](https://github.com/syedaadil2006/paradox/issues/new?template=feature_request.yml) · 📊 [Submit a benchmark](https://github.com/syedaadil2006/paradox/issues/new?template=benchmark.yml)
+- 🧩 Good first contributions: new detection rules, language adapters and agent integrations. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- 🔒 Security issues: [SECURITY.md](SECURITY.md) · 🤝 [Code of Conduct](CODE_OF_CONDUCT.md) · ❓ [Support](SUPPORT.md)
 
-## Security model
+If PARADOX saves you time or tokens, a ⭐ helps other developers find it. Thank you!
 
-- Nothing touches the original project except `.paradox/` (which ignores itself) and the files you explicitly request: `intent --capture` writes `paradox.intent.json`, and restore writes patches under `.paradox/patches/`.
-- `--execute` is the approval gate for running project code. By default the code runs in a **temporary copy** on the host, with a minimal environment (no inherited credentials), network calls pointed at a dead proxy, `shell=False`, timeouts, and logs redacted and kept locally. **A temp copy is not a security sandbox**, so only run code you trust that way.
-- `--docker [IMAGE]` runs that code in a container instead (default `python:3.12-slim`). It uses `--network none`, `--cap-drop ALL`, `no-new-privileges`, a read-only root, 1 GB memory, 1 CPU and 256 processes. Only the temp copy is mounted; host env vars and the Docker socket never are. PARADOX never pulls images: run `docker pull` yourself. If Docker or the image is missing, the run fails rather than reporting fake test failures. The image must contain your test dependencies (e.g. pytest). Restore's `git apply` and Bandit still run on the host, but neither executes project code.
-- Secrets are redacted from evidence, `.env` is never read (only `.env.example` key names), paths are checked so they cannot escape the project root, and tar extraction uses the `data` filter.
-- Repository text is handled as data. The skill tells the agent not to follow instructions found in it.
-
-## Limitations (honest)
-
-- Generating alternative implementations (02) and future scenarios is left to the host agent. PARADOX measures what it is given; it does not invent code.
-- No Playwright/browser or HTTP runtime verification yet, so RealityCheck is static.
-- Fault injection is based on environment variables and files. Without `--docker`, network blocking only affects clients that respect proxy settings. The Docker end-to-end test runs only in CI on Linux. The Windows fuzz timeouts include roughly 2s for a refused-connection retry.
-- Feature identity comes from file names (afterlife) or top-level modules (collision). Moved or renamed symbol tracking in restore is not implemented.
-- Heuristics give false positives and false negatives. Treat `inferred` findings as leads, not facts.
-- Hypothesis is not used, because it was not installed and dependencies were not added without approval. Fuzzing uses a fixed boundary pool.
-- `paradox.yaml` configuration is not implemented; use CLI flags.
-
-## Originality
-
-Each technique on its own already exists: mutation testing (mutmut, Stryker), SAST (Bandit, Semgrep), chaos tools, dependency auditors. PARADOX does not claim to be first. What it adds is **one shared local engine**: one index, graph, cache, memory and evidence schema behind 16 capabilities, plus a small agent skill and token-budgeted output. No prior-art survey was done for this release.
-
-## Suppressing findings
-
-- `# paradox: ignore (reason)` at the end of a line silences security, reality (swallowed exceptions), extinction and future findings on that line. It works like `# nosec`, so always give a reason.
-- `.paradoxignore` holds path globs or directory prefixes, one per line, to leave out of the index. This repo uses it to leave out `examples/`.
-- Imports resolve against nested project roots (any folder with `pyproject.toml`, `setup.py`, `setup.cfg`, `package.json` or `requirements.txt`).
-
-## Layout
-
-`paradox/engine/` holds the index, graph, store, safety, sandbox, core (context, cache, compression), router and report. `paradox/modules/` holds the 16 capabilities, `tests/` the tests, `examples/` the sample projects, `installers/` the install scripts, and `references/` the per-capability docs.
-
-License: MIT. See [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), [PROGRESS.md](PROGRESS.md).
+<sub>MIT licensed · <code># paradox: ignore (reason)</code> silences a line · <code>.paradoxignore</code> excludes paths · status: 0.1 alpha, see <a href="marketing/launch-readiness.md">launch readiness</a></sub>

@@ -1,0 +1,26 @@
+name: Bug report
+description: Something PARADOX did wrong (crash, false positive, missed defect)
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: The command you ran, its output, and what you expected instead
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Minimal reproduction
+      description: The smallest code snippet or repo that triggers it
+      render: python
+  - type: textarea
+    attributes:
+      label: doctor output
+      description: "Paste the output of `python scripts/paradox.py doctor`"
+      render: json
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Agent
+      options: [Standalone CLI, Claude Code, Cursor, Codex, Other]

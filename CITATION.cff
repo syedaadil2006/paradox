@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: "PARADOX: token-efficient software future engineering skill"
+message: "If you use PARADOX in research, please cite it."
+type: software
+authors:
+  - name: "PARADOX contributors"
+repository-code: "https://github.com/syedaadil2006/paradox"
+license: MIT
+version: 0.1.0
+date-released: 2026-11-28
