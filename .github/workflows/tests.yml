@@ -25,4 +25,9 @@ jobs:
       - name: Pull image for Docker isolation tests
         if: runner.os == 'Linux'
         run: docker pull python:3.12-slim
+      - name: Install Playwright + Chromium for RealityCheck runtime tests
+        if: runner.os == 'Linux'
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
       - run: python -m pytest tests -q -p no:cacheprovider

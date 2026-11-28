@@ -13,7 +13,7 @@ All numbers come from BENCHMARKS.md. Keep the caveats in.
 2. RealityCheck on a demo shop: `verify_token()` always returns True, the "Export CSV" button has an empty onClick, and checkout swallows payment errors. [GIF]
 3. FeatureAfterlife: "what if we delete subscriptions in a year?" It deletes it in a throwaway copy and re-imports everything. auth.py breaks, because access control depends on `is_premium`.
 4. TokenZero: on PARADOX's own 41k-token repo, the findings an agent reads are ~2.3k tokens (−94%, estimated). On tiny projects it's *bigger* than the source; it's not magic.
-5. Honest status: 16 capabilities, CI on 3 OSes, static RealityCheck only, host-token savings not measured yet. Help me benchmark it.
+5. Honest status: 16 capabilities, CI on 3 OSes, RealityCheck runtime mode clicks real buttons in Chromium, host-token savings not measured yet. Help me benchmark it.
 6. Install: git clone + one installer, or clone it into ~/.claude/skills. Feedback very welcome.
 
 **Benchmark post:** chart `assets/benchmarks/context.svg` (export it as PNG) + "−94% on a real repo, +137% on a toy one. Here's why."

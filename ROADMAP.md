@@ -10,7 +10,7 @@
 ## Next (community priorities; 👍 the issues you care about)
 1. **Host-token benchmark** with real agents (Claude Code / Codex / Cursor), with vs without PARADOX
 2. Verify and document skill loading in Codex and Cursor; test `npx skills add`
-3. RealityCheck runtime checks (HTTP endpoints, Playwright buttons), so features can be marked "verified functional"
+3. ~~RealityCheck runtime checks~~ done (HTTP routes + Playwright button clicks); next: form submission and API response checks
 4. Tree-sitter adapters: bring JS/TS up to Python's level, then add Go, Java and Rust
 5. A `paradox.yaml` config file, and per-limit flags (memory/CPU/disk)
 6. Generated integration tests for collisions; symbol move tracking in restore

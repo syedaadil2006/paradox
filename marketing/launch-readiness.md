@@ -27,7 +27,7 @@ Every claim below was checked in this repository on the date shown. ✅ = verifi
 
 ## Gaps that matter for a launch (be upfront about them)
 1. There is no host-model token benchmark yet. Ask early users to submit one (issue template is ready).
-2. RealityCheck is static only (no runtime HTTP/browser verification).
+2. RealityCheck runtime mode covers GET routes and button clicks only (no form or API-response checks yet).
 3. JS/TS analysis is regex-based. Only Python gets full AST depth.
 4. The project is 0.1 alpha, maintained by a single author.
 

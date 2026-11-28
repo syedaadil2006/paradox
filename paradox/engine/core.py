@@ -187,7 +187,7 @@ def run_capability(ctx, name, fresh=False, **opts):
     stats = ctx.index.refresh()
     ctx._graph = None
     key = ctx.fingerprint(name, opts, ctx.execute, ctx.cmd, ctx.docker)
-    cacheable = getattr(mod, "CACHEABLE", True) and not fresh
+    cacheable = getattr(mod, "CACHEABLE", True) and not fresh and not opts.get("url")  # live servers change: never cache runtime checks
     hit = ctx.store.cache_get(key) if cacheable else None
     if hit:
         res = hit

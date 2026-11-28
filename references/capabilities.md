@@ -15,6 +15,7 @@ Feature = source files whose name contains the feature. Reports dependents (with
 
 ## 04 reality: RealityCheck
 `paradox reality`. Finds stub bodies (pass, `...`, NotImplementedError), hardcoded returns from routes and critical/stat functions, swallowed exceptions, TODO/FIXME, tests with no assertion, and empty JS handlers and catches. Test directories are excluded, because mocks there are intentional. Statuses: non-functional, mock implementation, partially functional, not verified. Nothing is labelled "verified functional" without runtime evidence.
+**Runtime mode:** `paradox reality --url http://localhost:PORT --execute`, run against your running dev server (localhost only). It sends a GET to every GET route without parameters (500/404/501 → non-functional, verified). With Playwright installed (`pip install playwright && python -m playwright install chromium`) it also loads the page in Chromium and clicks each button on a fresh page. If a click causes no request, DOM change, dialog or navigation, the button is reported as non-functional. Buttons labelled delete/pay/logout and similar are skipped. Runtime results are never cached.
 
 ## 05 impact: Butterfly Effect
 `paradox impact --target <file|symbol> | --since <git-ref> [--execute]`. Reports direct and transitive dependents with paths, affected tests, and API/schema/config touch. Risk: `min(100, 10*direct + 3*indirect + 15*api + 15*schema + 5*config)`. `--execute` runs the affected tests in a copy.

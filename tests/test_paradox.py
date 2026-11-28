@@ -331,3 +331,61 @@ def test_skill_folder_runs_without_install(tmp_path):
     r = subprocess.run([sys.executable, "-I", str(skill / "scripts" / "paradox.py"), "ask", "sql injection"],
                        cwd=tmp_path, capture_output=True, text=True)
     assert r.returncode == 0 and "security" in r.stdout
+
+
+# ---------- RealityCheck runtime ----------
+import threading  # noqa: E402
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
+
+PAGE = b"""<!doctype html><html><body><h1 id=t>Shop</h1>
+<button id=dead onclick="">Export CSV</button>
+<button id=live onclick="document.getElementById('t').textContent='Saved'">Save</button>
+<button onclick="document.body.innerHTML=''">Delete account</button>
+</body></html>"""
+
+
+class _App(BaseHTTPRequestHandler):
+    def do_GET(self):
+        code, body = {"/": (200, PAGE), "/ok": (200, b"ok"), "/broken": (500, b"boom")}.get(self.path, (404, b""))
+        self.send_response(code)
+        self.send_header("Content-Type", "text/html")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *a):
+        pass
+
+
+@pytest.fixture
+def live_app(tmp_path):
+    (tmp_path / "app.py").write_text('@app.route("/ok")\ndef ok():\n    return load()\n\n'
+                                    '@app.route("/broken")\ndef broken():\n    return load()\n')
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), _App)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield tmp_path, f"http://127.0.0.1:{srv.server_port}"
+    srv.shutdown()
+
+
+def test_runtime_refuses_remote_and_needs_approval(live_app):
+    root, base = live_app
+    assert run(root, "reality", url="https://example.com")["status"] == "failed"
+    assert run(root, "reality", url=base)["status"] == "requires_approval"
+
+
+def test_runtime_http_routes(live_app):
+    root, base = live_app
+    r = run(root, "reality", execute=True, url=base)
+    hv = r["data"]["runtime"]["http_routes"]
+    assert hv["app.py::broken"] == "non-functional" and hv["app.py::ok"].startswith("responds")
+    assert "GET /broken fails at runtime (HTTP 500)" in titles(r)
+    assert run(root, "reality", execute=True, url=base)["meta"]["cache"] == "miss"  # never cached
+
+
+def test_runtime_buttons_in_browser(live_app):
+    pytest.importorskip("playwright")
+    root, base = live_app
+    r = run(root, "reality", execute=True, url=base)
+    bv = r["data"]["runtime"]["buttons"]
+    assert bv["Export CSV"] == "non-functional" and bv["Save"].startswith("reacts")
+    assert bv["Delete account"] == "skipped (risky action)"
+    assert "Button 'Export CSV' does nothing when clicked" in titles(r)

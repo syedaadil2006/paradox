@@ -92,7 +92,7 @@ HIGH veri Empty UI event handler         @ static/dashboard.js:6    # "Export CS
 MEDI veri Exception silently swallowed   @ shop/app.py:24           # checkout hides payment failures
 MEDI veri Test validates nothing         @ tests/test_reports.py:8
 ```
-Nothing is ever labelled "verified functional" without runtime evidence.
+Nothing is ever labelled "verified functional" without runtime evidence. To get that evidence, point it at your running dev server: `paradox reality --url http://localhost:3000 --execute`. It calls every GET route without parameters and, if [Playwright](https://playwright.dev/python/) is installed, clicks each button in Chromium to see whether anything happens. It only targets localhost and skips delete/pay/logout buttons.
 
 ### 🪦 FeatureAfterlife: test the deletion before you ship the feature
 ```text
@@ -113,7 +113,7 @@ Status legend: ✅ works and is tested on the demo; ⚙️ needs `--execute` (ru
 | 01 | FeatureAfterlife | `afterlife --feature X` | ✅ ⚙️ | dependents, auth coupling, shared data; removal rehearsal |
 | 02 | Parallel Universe | `parallel --universes a,b --cmd T` | ✅ ⚙️ 🤖 | runs the same acceptance test on 2–4 implementations your agent writes |
 | 03 | FutureBug Predictor | `future` | ✅ ⚙️ | growth/limit heuristics; boundary fuzzing + scaling test |
-| 04 | **RealityCheck** | `reality` | ✅ | stubs, hardcoded returns, empty handlers, assertion-less tests |
+| 04 | **RealityCheck** | `reality [--url …]` | ✅ ⚙️ | stubs, hardcoded returns, empty handlers, assertion-less tests |
 | 05 | Butterfly Effect | `impact --target S` | ✅ | transitive dependents, affected tests, transparent risk formula |
 | 06 | Feature Collision | `collision` | ✅ | duplicate routes, shared tables, conflicting config defaults |
 | 07 | Software Time Machine | `restore --commit SHA` | ✅ | reverse patch verified on a copy of HEAD; never touches your tree |

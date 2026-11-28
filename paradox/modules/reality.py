@@ -31,7 +31,7 @@ def _stub_kind(fn):
     return None
 
 
-def run(ctx, **_):
+def run(ctx, url=None, **_):
     out, cls = [], {}
     for rel, tree, src in ctx.py():
         test = is_test(rel)
@@ -82,5 +82,21 @@ def run(ctx, **_):
     counts = {}
     for v in cls.values():
         counts[v] = counts.get(v, 0) + 1
-    return result(CAP, "verified", f"{len(out)} findings; classifications {counts}. Static analysis only: "
-                  "nothing is marked 'verified functional' without runtime evidence.", out, classifications=cls, counts=counts)
+    runtime = "not executed (pass --url http://localhost:PORT --execute against your running dev server)"
+    if url:
+        from . import reality_runtime as rt
+        base = rt.check_url(url)
+        if not ctx.execute:
+            return result(CAP, "requires_approval", f"Runtime checks send requests and click buttons on {base}. Re-run with --execute.")
+        hout, hv = rt.http_checks(ctx, base)
+        bout, bv, browser = rt.browser_checks(ctx, base)
+        out += hout + bout
+        for k, v in hv.items():
+            cls[k] = v if v == "non-functional" else cls.get(k, "not verified") + f"; {v}"
+        counts = {}
+        for v in cls.values():
+            counts[v] = counts.get(v, 0) + 1
+        runtime = {"base": base, "http_routes": hv, "buttons": bv, "browser": browser}
+    return result(CAP, "verified", f"{len(out)} findings; classifications {counts}. "
+                  + ("Static + runtime checks." if url else "Static analysis only: nothing is marked working without runtime evidence."),
+                  out, classifications=cls, counts=counts, runtime=runtime)

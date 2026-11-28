@@ -30,7 +30,7 @@ HELP = {
     "memory": "15 AI Mistake Memory: add|list|check|edit|verify|invalidate|delete|export-tests",
     "tokens": "16 TokenZero: token/cache accounting (estimated)",
 }
-OPTS = ["feature", "target", "since", "commit", "dep", "universes", "priority", "spec", "capture", "baseline",
+OPTS = ["url", "feature", "target", "since", "commit", "dep", "universes", "priority", "spec", "capture", "baseline",
         "description", "files", "pattern", "evidence", "resolution", "status", "applies", "id"]
 
 
@@ -82,7 +82,8 @@ def doctor():
     d = docker_ready(DEFAULT_IMAGE) if tools["docker"] else "docker is not installed"
     if d:
         limits.append(f"--docker unavailable ({d}); without it, disposable copies are NOT a security sandbox")
-    limits.append("Playwright browser verification not implemented; RealityCheck is static")
+    if not py["playwright"]:
+        limits.append("reality --url clicks no buttons (Playwright not installed); HTTP route checks still run")
     return {"paradox": VERSION, "python": sys.version.split()[0], "tools": tools, "python_packages": py, "limitations": limits}
 
 
