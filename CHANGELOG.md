@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-11-29)
 - **JS/TS via Tree-sitter (optional: `pip install tree-sitter tree-sitter-javascript tree-sitter-typescript`, or the `js` extra).** RealityCheck now uses real ASTs for `.js/.jsx/.ts/.tsx/.mjs/.cjs`: empty and log-only handlers, "success" messages with no real work, `throw new Error('Not implemented')` stubs, hardcoded `res.json({...})` responses and stat getters, empty `catch {}` and `.catch(() => {})`, and `test()`/`it()` without `expect`/`assert`. The index uses Tree-sitter symbols and imports. Without the packages, the regex rules still run and `doctor` says so.
 - Dependency graph resolves ESM `./x.js` imports to `./x.ts`, and `tsconfig`/`jsconfig` path aliases (`@/…`).
 - Demo gained a TypeScript module with 7 planted defects (now 32/32 static) and the clean library a TypeScript file (still 0 medium+ findings). On express, ky and taxonomy (369 JS/TS files): 1 medium finding.

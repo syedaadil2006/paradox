@@ -118,7 +118,7 @@ The deletion happens only in a disposable copy (or a Docker container with `--do
 
 ## All 16 capabilities
 
-Status legend: ✅ works and is tested on the demo; ⚙️ needs `--execute` (runs your code in a copy); 🤖 you or your agent supply part of the input. Everything is **0.2 alpha**.
+Status legend: ✅ works and is tested on the demo; ⚙️ needs `--execute` (runs your code in a copy); 🤖 you or your agent supply part of the input. Everything is **0.3 alpha**.
 
 | # | Capability | Command | Status | What it really does |
 |---|---|---|---|---|
@@ -220,4 +220,4 @@ Next ([ROADMAP.md](ROADMAP.md)): host-token benchmarks with real agents, form/AP
 
 If PARADOX saves you time or tokens, a ⭐ helps other developers find it. Thank you!
 
-<sub>MIT licensed · <code># paradox: ignore (reason)</code> silences a line · <code>.paradoxignore</code> excludes paths · status: 0.2 alpha, see <a href="marketing/launch-readiness.md">launch readiness</a></sub>
+<sub>MIT licensed · <code># paradox: ignore (reason)</code> silences a line · <code>.paradoxignore</code> excludes paths · status: 0.3 alpha, see <a href="marketing/launch-readiness.md">launch readiness</a></sub>
